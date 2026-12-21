@@ -1,0 +1,28 @@
+{
+  "customSolverEnabled": true,
+  "preset": "BALANCED",
+  "fighterRolePreference": "AUTO",
+  "showDirectRefitButton": true,
+  "autoMetaHullmods": true,
+  "autoWeaponGroups": true,
+  "rememberSavedFits": true,
+  "allowBlackMarket": true,
+  "keepVanillaBaseline": true,
+  "rangeBandTolerance": 200,
+  "checklistHullmods": [
+    "targetingunit",
+    "hardenedshieldemitter",
+    "stabilizedshieldemitter",
+    "heavyarmor",
+    "reinforcedhull",
+    "blast_doors",
+    "safetyoverrides",
+    "unstable_injector",
+    "auxiliarythrusters",
+    "missleracks",
+    "expanded_deck_crew",
+    "hardened_subsystems"
+  ],
+  "selectedHullmods": [],
+  "excludedHullmods": []
+}
