@@ -154,11 +154,15 @@ public class CustomAutofitPickerOverlay {
     private ButtonAPI btnCancel;
 
     private int currentPreviewCredits = 0;
-    private final float applyW = 248f;
+    private final float applyW = PickerLayout.APPLY_W;
 
     private LabelAPI activePresetLabel;
+    private float activeDescW = 520f;
+    /** Height of the fixed active-preset description box: two DEFAULT_SMALL lines plus a little air. */
+    private static final float ACTIVE_DESC_H = 32f;
     private LabelAPI statusLabel;
 
+    private PickerLayout layout;
     private float screenW;
     private float screenH;
     private float dialogW;
@@ -384,19 +388,20 @@ public class CustomAutofitPickerOverlay {
     private void show() {
         screenW = Global.getSettings().getScreenWidth();
         screenH = Global.getSettings().getScreenHeight();
+        // Layout is computed in LOGICAL UI units (getScreenWidth/Height already divide by the UI scale); see PickerLayout.
+        layout = PickerLayout.compute(screenW, screenH, uiScale(), isCarrier);
 
-        dialogW = Math.min(screenW - 60f, 1180f);
-        dialogH = Math.min(screenH - 60f, 700f);
-        innerW = dialogW - pad * 2f;
+        dialogW = layout.dialogW;
+        dialogH = layout.dialogH;
+        innerW = layout.innerW;
+        leftW = layout.leftW;
+        rightW = layout.rightW;
+        rightX = layout.rightX;
+        dividerX = layout.dividerX;
 
-        leftW = (float) Math.floor((innerW - colGap) * 0.58f);
-        rightW = innerW - colGap - leftW;
-        rightX = pad + leftW + colGap;
-        dividerX = pad + leftW + (colGap * 0.5f);
-
-        titleH = 26f;
-        leftHeaderH = isCarrier ? 276f : 248f;
-        footerH = 42f;
+        titleH = PickerLayout.TITLE_H;
+        leftHeaderH = layout.leftHeaderH;
+        footerH = PickerLayout.FOOTER_H;
 
         BaseCustomUIPanelPlugin overlayPlugin = new BaseCustomUIPanelPlugin() {
             @Override
@@ -430,9 +435,10 @@ public class CustomAutofitPickerOverlay {
             }
         };
 
-        overlayPanel = Global.getSettings().createCustom(screenW, screenH, overlayPlugin);
+        overlayPanel = Global.getSettings().createCustom((float) Math.ceil(screenW), (float) Math.ceil(screenH), overlayPlugin);
         dialogPanel = overlayPanel.createCustomPanel(dialogW, dialogH, new BaseCustomUIPanelPlugin());
-        overlayPanel.addComponent(dialogPanel).inMid();
+        // Origin snapped to a whole physical pixel (1.25x would otherwise centre the window on a half pixel and blur the text)
+        overlayPanel.addComponent(dialogPanel).inTL(layout.dialogX, layout.dialogY);
 
         // ==================== FULL-WIDTH TITLE BAR ====================
         TooltipMakerAPI titleBar = dialogPanel.createUIElement(innerW, titleH, false);
@@ -450,11 +456,11 @@ public class CustomAutofitPickerOverlay {
         TooltipMakerAPI leftHeader = dialogPanel.createUIElement(leftW, leftHeaderH, false);
         leftHeader.setParaFont(Fonts.DEFAULT_SMALL);
 
-        float leftRowW = leftW - 6f;
+        float leftRowW = layout.leftRowW;
 
         // --- Core Presets ---
         leftHeader.addPara("Core Presets (Recommended for most ships):", Misc.getBrightPlayerColor(), 0f);
-        float presetBtnW = (leftRowW - 12f) / 3f;
+        float presetBtnW = layout.presetBtnW;
         CustomPanelAPI coreRow = dialogPanel.createCustomPanel(leftRowW, 24f, null);
         addPresetButton(coreRow, 0f, presetBtnW, FitPreset.BALANCED, false);
         addPresetButton(coreRow, presetBtnW + 6f, presetBtnW, FitPreset.SUSTAIN, false);
@@ -476,15 +482,24 @@ public class CustomAutofitPickerOverlay {
         leftHeader.addCustom(specRow2, 3f);
 
         // --- Active Preset Live Description ---
-        activePresetLabel = leftHeader.addPara(formatActivePresetLine(selectedPreset), Misc.getTextColor(), 5f);
+        // Fixed two-line box: the label is re-texted when the preset changes, and a re-wrapped label used to grow past
+        // its one-line slot and print over the Cargo / Storage / Market row below it.
+        activeDescW = leftRowW;
+        CustomPanelAPI activeDescRow = dialogPanel.createCustomPanel(leftRowW, ACTIVE_DESC_H, null);
+        TooltipMakerAPI activeDescTt = activeDescRow.createUIElement(leftRowW, ACTIVE_DESC_H, false);
+        activeDescTt.setParaFont(Fonts.DEFAULT_SMALL);
+        activePresetLabel = activeDescTt.addPara(formatActivePresetLine(selectedPreset), Misc.getTextColor(), 0f);
+        activeDescRow.addUIElement(activeDescTt).inTL(0f, 0f);
+        leftHeader.addCustom(activeDescRow, 5f);
 
         // --- Inventory & Behavior Toggles (proportional 5-item bar) ---
         CustomPanelAPI togglesRow = dialogPanel.createCustomPanel(leftRowW, 22f, null);
-        float wCargo = leftRowW * 0.19f;
-        float wStorage = leftRowW * 0.21f;
-        float wMarket = leftRowW * 0.19f;
-        float wBlack = leftRowW * 0.21f;
-        float wStrip = leftRowW - (wCargo + wStorage + wMarket + wBlack);
+        float[] tw = PickerLayout.toggleWidths(leftRowW);
+        float wCargo = tw[0];
+        float wStorage = tw[1];
+        float wMarket = tw[2];
+        float wBlack = tw[3];
+        float wStrip = tw[4];
         float tx = 0f;
         cbCargo = addSmallToggle(togglesRow, tx, wCargo, "Cargo", "toggle:cargo", useCargo); tx += wCargo;
         cbStorage = addSmallToggle(togglesRow, tx, wStorage, "Storage", "toggle:storage", useStorage); tx += wStorage;
@@ -515,22 +530,22 @@ public class CustomAutofitPickerOverlay {
 
         // --- Action Bar & Hullmods Heading ---
         CustomPanelAPI actionsRow = dialogPanel.createCustomPanel(leftRowW, 24f, null);
-        TooltipMakerAPI statusTT = actionsRow.createUIElement(leftRowW - 268f, 24f, false);
+        TooltipMakerAPI statusTT = actionsRow.createUIElement(layout.statusW, 24f, false);
         statusTT.setParaFont(Fonts.DEFAULT_SMALL);
         statusLabel = statusTT.addPara("", Misc.getHighlightColor(), 4f);
         actionsRow.addUIElement(statusTT).inTL(0f, 0f);
 
-        TooltipMakerAPI clearTT = actionsRow.createUIElement(116f, 24f, false);
+        TooltipMakerAPI clearTT = actionsRow.createUIElement(PickerLayout.CLEAR_BTN_W + 2f, 24f, false);
         btnClear = clearTT.addButton("Clear Selected", "action:clear",
                 Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(), Alignment.MID,
-                com.fs.starfarer.api.ui.CutStyle.NONE, 114f, 22f, 0f);
-        actionsRow.addUIElement(clearTT).inTL(leftRowW - 262f, 0f);
+                com.fs.starfarer.api.ui.CutStyle.NONE, PickerLayout.CLEAR_BTN_W, 22f, 0f);
+        actionsRow.addUIElement(clearTT).inTL(leftRowW - PickerLayout.CLEAR_FROM_RIGHT, 0f);
 
-        TooltipMakerAPI incompatTT = actionsRow.createUIElement(144f, 24f, false);
-        btnShowIncompat = incompatTT.addCheckbox(142f, 20f, "Show Incompatible", "action:incompat",
+        TooltipMakerAPI incompatTT = actionsRow.createUIElement(PickerLayout.INCOMPAT_W + 2f, 24f, false);
+        btnShowIncompat = incompatTT.addCheckbox(PickerLayout.INCOMPAT_W, 20f, "Show Incompatible", "action:incompat",
                 UICheckboxSize.TINY, 1f);
         btnShowIncompat.setChecked(showIncompatible);
-        actionsRow.addUIElement(incompatTT).inTL(leftRowW - 142f, 0f);
+        actionsRow.addUIElement(incompatTT).inTL(leftRowW - PickerLayout.INCOMPAT_W, 0f);
 
         leftHeader.addCustom(actionsRow, 5f);
         leftHeader.addSectionHeading("Unlocked Hullmods (hover for details)",
@@ -546,10 +561,10 @@ public class CustomAutofitPickerOverlay {
         // ==================== RIGHT COLUMN: LIVE BUILD PREVIEW ====================
         float previewHeaderH = 38f;
         TooltipMakerAPI rightHeader = dialogPanel.createUIElement(rightW, previewHeaderH, false);
-        rightHeader.addSectionHeading("Live Build Preview",
+        rightHeader.addSectionHeading(PickerText.PREVIEW_HEADING,
                 Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.MID, rightW, 0f);
         rightHeader.setParaFont(Fonts.DEFAULT_SMALL);
-        rightHeader.addPara("Live preview  |  Scroll: Zoom  |  Drag: Pan  |  Right-click: Reset  |  Nothing changes until Apply",
+        rightHeader.addPara(PickerText.PREVIEW_HINT,
                 Misc.getGrayColor(), 3f);
         dialogPanel.addUIElement(rightHeader).inTL(rightX, columnsTopY);
 
@@ -564,7 +579,7 @@ public class CustomAutofitPickerOverlay {
         dialogPanel.addComponent(shipPreviewPanel).inTL(rightX, shipPreviewTopY);
 
         previewTopY = shipPreviewTopY + shipPreviewH + 6f;
-        previewH = Math.max(140f, dialogH - previewTopY - footerH - pad - 4f);
+        previewH = layout.previewH;
         refreshLivePreview();
 
         // ==================== FOOTER ACTION BUTTONS ====================
@@ -572,9 +587,9 @@ public class CustomAutofitPickerOverlay {
         TooltipMakerAPI footer = dialogPanel.createUIElement(innerW, footerH, false);
         footerBtnRow = dialogPanel.createCustomPanel(footerRowW, 32f, null);
 
-        float saveW = 188f;
-        float cancelW = 128f;
-        float gap = 10f;
+        float saveW = PickerLayout.SAVE_W;
+        float cancelW = PickerLayout.CANCEL_W;
+        float gap = PickerLayout.FOOTER_GAP;
 
         rebuildApplyButton();
 
@@ -626,7 +641,7 @@ public class CustomAutofitPickerOverlay {
 
         // 1. Full-screen dark scrim
         GL11.glColor4f(0.01f, 0.02f, 0.04f, 0.80f * alphaMult);
-        drawFilledRect(0f, 0f, screenW, screenH);
+        drawFilledRect(0f, 0f, (float) Math.ceil(screenW), (float) Math.ceil(screenH));
 
         // 2. Drop shadow around dialog
         GL11.glColor4f(0.0f, 0.0f, 0.0f, 0.55f * alphaMult);
@@ -866,7 +881,7 @@ public class CustomAutofitPickerOverlay {
 
         previewHolder = dialogPanel.createCustomPanel(rightW, previewH, null);
         dialogPanel.addComponent(previewHolder).inTL(rightX, previewTopY);
-        previewElement = previewHolder.createUIElement(rightW, previewH, true);
+        previewElement = previewHolder.createUIElement(layout.previewElementW, previewH, true);
         previewElement.setParaFont(Fonts.DEFAULT_SMALL);
 
         AutofitPreviewSnapshot snap = null;
@@ -886,13 +901,13 @@ public class CustomAutofitPickerOverlay {
 
         if (snap == null) {
             previewElement.addPara("Preview unavailable.", Misc.getGrayColor(), 6f);
-            previewHolder.addUIElement(previewElement).inTL(0f, 0f);
+            previewHolder.addUIElement(previewElement).inTL(PickerLayout.PREVIEW_PAD_L, 0f);
             return;
         }
 
         if (snap.errorNote != null && !snap.errorNote.isEmpty()) {
             previewElement.addPara(snap.errorNote, Misc.getNegativeHighlightColor(), 6f);
-            previewHolder.addUIElement(previewElement).inTL(0f, 0f);
+            previewHolder.addUIElement(previewElement).inTL(PickerLayout.PREVIEW_PAD_L, 0f);
             return;
         }
 
@@ -912,7 +927,7 @@ public class CustomAutofitPickerOverlay {
 
         // 2. Flux & Mobility Snapshot
         previewElement.addSectionHeading("Flux & Mobility", Misc.getTextColor(), Misc.getDarkPlayerColor(),
-                Alignment.LMID, rightW - 14f, 6f);
+                Alignment.LMID, layout.previewHeadingW, 6f);
         previewElement.addPara(
                 "Vents: %s/%s   |   Capacitors: %s/%s   |   Cap: %s",
                 4f, Misc.getTextColor(), Misc.getBrightPlayerColor(),
@@ -942,7 +957,7 @@ public class CustomAutofitPickerOverlay {
 
         // 3. Estimated Credit Cost
         previewElement.addSectionHeading("Estimated Cost", Misc.getTextColor(), Misc.getDarkPlayerColor(),
-                Alignment.LMID, rightW - 14f, 6f);
+                Alignment.LMID, layout.previewHeadingW, 6f);
         if (snap.totalCost <= 0) {
             previewElement.addPara("Total Cost: %s", 4f, Misc.getTextColor(),
                     Misc.getPositiveHighlightColor(), "0 cr");
@@ -966,7 +981,7 @@ public class CustomAutofitPickerOverlay {
 
         // 4. Planned Hullmods
         previewElement.addSectionHeading("Planned Hullmods (" + snap.plannedHullmods.size() + ")",
-                Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.LMID, rightW - 14f, 6f);
+                Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.LMID, layout.previewHeadingW, 6f);
         if (snap.plannedHullmods.isEmpty()) {
             previewElement.addPara("None (built-in / S-mods preserved).", Misc.getGrayColor(), 3f);
         } else {
@@ -989,7 +1004,7 @@ public class CustomAutofitPickerOverlay {
 
         // 5. Planned Weapons
         previewElement.addSectionHeading("Planned Weapons (" + snap.totalWeaponCount + "/" + snap.openWeaponSlots + " slots)",
-                Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.LMID, rightW - 14f, 6f);
+                Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.LMID, layout.previewHeadingW, 6f);
         if (snap.plannedWeapons.isEmpty()) {
             previewElement.addPara("No weapons fitted (check Cargo/Storage/Market toggles).",
                     Misc.getGrayColor(), 3f);
@@ -1005,7 +1020,7 @@ public class CustomAutofitPickerOverlay {
         // 6. Planned Fighters (if ship has bays or fighters)
         if (snap.openFighterBays > 0 || !snap.plannedFighters.isEmpty()) {
             previewElement.addSectionHeading("Planned Fighters (" + snap.totalFighterCount + "/" + snap.openFighterBays + " bays)",
-                    Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.LMID, rightW - 14f, 6f);
+                    Misc.getTextColor(), Misc.getDarkPlayerColor(), Alignment.LMID, layout.previewHeadingW, 6f);
             if (snap.plannedFighters.isEmpty()) {
                 previewElement.addPara("No fighter wings fitted.", Misc.getGrayColor(), 3f);
             } else {
@@ -1019,7 +1034,7 @@ public class CustomAutofitPickerOverlay {
         }
 
         previewElement.addSpacer(8f);
-        previewHolder.addUIElement(previewElement).inTL(0f, 0f);
+        previewHolder.addUIElement(previewElement).inTL(PickerLayout.PREVIEW_PAD_L, 0f);
     }
 
     private void rebuildApplyButton() {
@@ -1140,8 +1155,7 @@ public class CustomAutofitPickerOverlay {
     }
 
     private String formatActivePresetLine(FitPreset preset) {
-        FitPreset p = preset != null ? preset : FitPreset.BALANCED;
-        return "Active (" + p.getCategoryLabel() + "): " + p.getDisplayName() + " - " + p.getShortDescription();
+        return PickerText.activePresetLine(preset, activeDescW);
     }
 
     /**
@@ -1188,8 +1202,8 @@ public class CustomAutofitPickerOverlay {
             filterButtons.put(pill.filterId, btn);
         }
 
-        listTopY = filterTopY + filterBarH;
-        listH = Math.max(110f, dialogH - listTopY - footerH - pad - 4f);
+        listTopY = layout.listTopY(rows);
+        listH = layout.listHeight(rows);
         return !activeFilter.equals(oldFilter) || listTopY != oldTop || listH != oldH;
     }
 
@@ -1351,9 +1365,17 @@ public class CustomAutofitPickerOverlay {
         for (HullmodCatalogHelper.PickerEntry e : allEntries) {
             if (e.applicable && !e.alreadyBuiltInOrSMod) compatTotal++;
         }
-        String text = "Selected: " + selCount + " (" + selOp + " OP)  |  Logistics: "
-                + logiCount + "/" + HullmodPlanner.MAX_LOGISTICS_MODS
-                + "  |  Compatible: " + compatTotal + "/" + allEntries.size();
+        String text = PickerText.statusLine(selCount, selOp, logiCount, HullmodPlanner.MAX_LOGISTICS_MODS,
+                compatTotal, allEntries.size(), layout != null ? layout.statusW - 8f : 360f, new PickerText.Measurer() {
+                    @Override
+                    public float width(String t) {
+                        try {
+                            return Global.getSettings().computeStringWidth(t, Fonts.DEFAULT_SMALL);
+                        } catch (Throwable ex) {
+                            return t.length() * PickerText.AVG_CHAR_W;
+                        }
+                    }
+                });
         statusLabel.setText(text);
     }
 
@@ -1375,6 +1397,20 @@ public class CustomAutofitPickerOverlay {
      * dark blueprint backdrop + subtle grid + ship hull sprite scaled to fit + every planned weapon
      * drawn at its real WeaponSlotAPI coordinates & angle. Restores all shared SpriteAPI state after drawing.
      */
+    /**
+     * Logical-to-physical factor for glScissor. Global.getSettings().getScreenScaleMult() (1.0 / 1.25 / 1.5 ...), cross-checked
+     * against physicalPixels / logicalPixels so a rounded logical size can never leave the scissor off by a pixel.
+     */
+    private static float uiScale() {
+        try {
+            float mult = Global.getSettings().getScreenScaleMult();
+            return PreviewViewportState.effectiveScale(mult,
+                    Global.getSettings().getScreenWidthPixels(), Global.getSettings().getScreenWidth());
+        } catch (Throwable t) {
+            return 1f;
+        }
+    }
+
     private void renderGraphicalShipPreview(float alphaMult) {
         if (shipPreviewPanel == null) return;
         PositionAPI pos = shipPreviewPanel.getPosition();
@@ -1420,13 +1456,7 @@ public class CustomAutofitPickerOverlay {
         GL11.glPopAttrib();
 
         // 2. Ship + weapons, clipped strictly to the inside of the frame (so a zoomed hull never bleeds out)
-        float scissorScale = 1f;
-        try {
-            scissorScale = Global.getSettings().getScreenScaleMult();
-        } catch (Throwable t) {
-            scissorScale = 1f;
-        }
-        if (!(scissorScale > 0f)) scissorScale = 1f;
+        float scissorScale = uiScale();
         int[] sc = PreviewViewportState.scissorRect(x, y, w, h, scissorScale);
         GL11.glPushAttrib(GL11.GL_SCISSOR_BIT | GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
         try {

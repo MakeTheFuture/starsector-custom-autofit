@@ -40,9 +40,19 @@ final class DirectRefitDelegate implements AutofitPluginDelegate {
     private final MethodHandle syncWithCurrentVariant;
     /** Real CoreUIAPI of the open campaign screen; submarket plugins call coreUI.getTradeMode() inside isEnabled(coreUI). */
     private final CoreUIAPI coreUI;
+    /** Optional ShipDisplay panel + its syncWithVariant(HullVariantSpec) handle (what vanilla's delegate calls). */
+    private final Object shipDisplay;
+    private final MethodHandle syncDisplayWithVariant;
 
     DirectRefitDelegate(ShipAPI ship, FleetMemberAPI member, Object refitPanel, MethodHandle syncWithCurrentVariant,
                         CoreUIAPI coreUI) {
+        this(ship, member, refitPanel, syncWithCurrentVariant, coreUI, null, null);
+    }
+
+    DirectRefitDelegate(ShipAPI ship, FleetMemberAPI member, Object refitPanel, MethodHandle syncWithCurrentVariant,
+                        CoreUIAPI coreUI, Object shipDisplay, MethodHandle syncDisplayWithVariant) {
+        this.shipDisplay = shipDisplay;
+        this.syncDisplayWithVariant = syncDisplayWithVariant;
         this.coreUI = coreUI;
         this.ship = ship;
         this.member = member;
@@ -88,11 +98,25 @@ final class DirectRefitDelegate implements AutofitPluginDelegate {
         return true;
     }
 
+    /**
+     * Same rule as vanilla's refit delegate (ModPickerDialogV3.canInstallGivenMarket): whether the hullmod's effect allows
+     * adding/removing it right now (dock / market requirements). It is NOT an "unlocked" test - vanilla lets you remove any
+     * installed hullmod, including ones whose modspec you have not unlocked. Adding is still limited to unlocked hullmods
+     * by getAvailableHullmods(), which the planners consult.
+     */
     @Override
     public boolean canAddRemoveHullmodInPlayerCampaignRefit(String modId) {
         if (modId == null) return false;
-        FactionAPI faction = getFaction();
-        return faction != null && faction.knowsHullMod(modId);
+        try {
+            com.fs.starfarer.api.loading.HullModSpecAPI spec = Misc.getMod(modId);
+            if (spec == null) return false;
+            if (spec.getEffect() == null) return true;
+            CoreUIAPI ui = resolveCoreUI();
+            MarketAPI market = getMarket();
+            return spec.getEffect().canBeAddedOrRemovedNow(ship, market, ui != null ? ui.getTradeMode() : null);
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     @Override
@@ -120,6 +144,9 @@ final class DirectRefitDelegate implements AutofitPluginDelegate {
                 member.updateStats();
             }
         } catch (Throwable ignored) {
+        }
+        if (shipDisplay != null && syncDisplayWithVariant != null && variant != null) {
+            SafeInvoke.call(syncDisplayWithVariant, shipDisplay, variant);
         }
         if (refitPanel != null && syncWithCurrentVariant != null) {
             SafeInvoke.call(syncWithCurrentVariant, refitPanel);

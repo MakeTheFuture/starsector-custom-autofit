@@ -154,16 +154,33 @@ public final class PreviewViewportState {
     }
 
     /**
-     * OpenGL scissor rectangle {x, y, w, h} in framebuffer pixels for the INTERIOR (1 virtual px inside the border) of
-     * a panel at virtual (x, y, w, h). 'screenScale' is Global.getSettings().getScreenScaleMult() (1.0 normally, e.g.
-     * 2.0 on HiDPI displays). Width and height are never negative.
+     * Logical-to-physical factor for glScissor. getScreenScaleMult() is authoritative (Starsector documents the logical
+     * screen size as physicalPixels / getScreenScaleMult()); if the pixel/logical ratio disagrees by more than 1% (a rounded
+     * logical size, or a mod that reports something odd) the ratio is what the projection really uses, so prefer it.
+     */
+    public static float effectiveScale(float scaleMult, float physicalPx, float logicalPx) {
+        float mult = scaleMult > 0f ? scaleMult : 1f;
+        if (physicalPx > 0f && logicalPx > 0f) {
+            float ratio = physicalPx / logicalPx;
+            if (Math.abs(ratio - mult) > 0.01f * mult) return ratio;
+        }
+        return mult;
+    }
+
+    /**
+     * OpenGL scissor rectangle {x, y, w, h} in framebuffer pixels for the INTERIOR (1 logical px inside the border) of
+     * a panel at logical (x, y, w, h). 'screenScale' is the logical-to-physical factor (1.0, 1.25, 1.5, 2.0 ...). Both edges are
+     * rounded INWARD (left/bottom up, right/top down), so the clip never reaches the border or past the panel at fractional scales
+     * such as 1.25x / 1.5x; width and height are never negative.
      */
     public static int[] scissorRect(float x, float y, float w, float h, float screenScale) {
-        int sx = (int) Math.floor((x + 1f) * screenScale);
-        int sy = (int) Math.floor((y + 1f) * screenScale);
-        int sw = (int) Math.ceil((w - 2f) * screenScale);
-        int sh = (int) Math.ceil((h - 2f) * screenScale);
-        return new int[] {sx, sy, Math.max(0, sw), Math.max(0, sh)};
+        final double eps = 1e-3; // float noise such as 101.00001 must not cost a whole pixel
+        double s = screenScale > 0f ? screenScale : 1.0;
+        int x0 = (int) Math.ceil((x + 1.0) * s - eps);
+        int y0 = (int) Math.ceil((y + 1.0) * s - eps);
+        int x1 = (int) Math.floor((x + w - 1.0) * s + eps);
+        int y1 = (int) Math.floor((y + h - 1.0) * s + eps);
+        return new int[] {x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)};
     }
 
     /** Intersection of two {x, y, w, h} scissor rectangles (so an outer UI scissor is never widened). */

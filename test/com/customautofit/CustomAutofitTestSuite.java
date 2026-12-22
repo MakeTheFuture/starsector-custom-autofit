@@ -66,6 +66,9 @@ public class CustomAutofitTestSuite {
         testV144PreviewZoomPan();
         testV144BuiltInWeaponGroups();
         testV145HullmodTagFilter();
+        testV146ApplyParityAndUiFixes();
+        testV146UiScalingAudit();
+        WeaponSymmetryTest.main(new String[0]);
 
         System.out.println("=== Summary: " + passed + " passed, " + failed + " failed ===");
         if (failed > 0) {
@@ -241,8 +244,8 @@ public class CustomAutofitTestSuite {
         check("defaults JSON loads cleanly into a profile", fromDefaults.isAutoWeaponGroups() && fromDefaults.isRememberSavedFits(), "profile");
 
         // ---- Version + icon ----
-        check("mod_info.json is version 1.4.5", readText("release/CustomAutofit/mod_info.json").contains("\"version\": \"1.4.5\""), "version");
-        check("README header is v1.4.5", readText("release/CustomAutofit/README.md").startsWith("# Custom Autofit (v1.4.5)"), "readme");
+        check("mod_info.json is version 1.4.6", readText("release/CustomAutofit/mod_info.json").contains("\"version\": \"1.4.6\""), "version");
+        check("README header is v1.4.6", readText("release/CustomAutofit/README.md").startsWith("# Custom Autofit (v1.4.6)"), "readme");
         java.awt.image.BufferedImage i64 = javax.imageio.ImageIO.read(new java.io.File("assets/icon.png"));
         java.awt.image.BufferedImage i256 = javax.imageio.ImageIO.read(new java.io.File("assets/icon_256.png"));
         check("assets/icon.png is 64x64", i64 != null && i64.getWidth() == 64 && i64.getHeight() == 64, "size");
@@ -297,11 +300,11 @@ public class CustomAutofitTestSuite {
 
         String overlaySrc = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
         check("Preview header uses plain wording (no dry-run)",
-                overlaySrc.contains("Live preview  |  Scroll: Zoom  |  Drag: Pan  |  Right-click: Reset  |  Nothing changes until Apply")
+                PickerText.PREVIEW_HEADING.contains("nothing changes until Apply") && overlaySrc.contains("PickerText.PREVIEW_HINT")
                         && !overlaySrc.contains("Instant dry-run"), "header");
         String injector = readText("src/com/customautofit/RefitButtonInjector.java");
-        check("Direct button uses vanilla Orbitron 20 font + BL_TR cut style",
-                injector.contains("setButtonFontOrbitron20()") && injector.contains("CutStyle.BL_TR")
+        check("Direct button uses vanilla Orbitron 20 font + C2_MENU cut style",
+                injector.contains("setButtonFontOrbitron20()") && injector.contains("CutStyle.C2_MENU")
                         && !injector.contains("setButtonFontVictor14()"), "font");
         check("Direct button never imports java.lang.reflect", !injector.contains("import java.lang.reflect"), "import");
         check("Presets spell out Integrated Targeting Unit instead of ITU/DTC",
@@ -1187,7 +1190,7 @@ public class CustomAutofitTestSuite {
             "CustomAutofitModPlugin", "CustomAutofitCampaignPlugin", "CustomAutofitPlugin", "CustomAutofitPickerOverlay",
             "CustomAutofitPickerOverlay$PickerCallback", "RefitButtonInjector", "DirectRefitDelegate", "SafeInvoke",
             "ProfileStore", "AutofitProfile", "AutofitPreviewSnapshot", "AutofitDecisionReport", "HullmodCatalogHelper", "HullmodTagFilter",
-            "HullmodPlanner", "WeaponPlanner", "FluxPlanner", "FitPreset",
+            "HullmodPlanner", "WeaponPlanner", "FluxPlanner", "FitPreset", "PickerText",
             "WeaponGroupPlanner", "OfficerSkillAdvisor", "FighterRolePreference", "HullRecipeStore"
         };
         boolean anyBlocked = false;
@@ -1339,8 +1342,8 @@ public class CustomAutofitTestSuite {
         int[] s1 = PreviewViewportState.scissorRect(100f, 50f, 300f, 150f, 1f);
         check("Scissor at 1.0x is the frame interior (1 px inset)", s1[0] == 101 && s1[1] == 51 && s1[2] == 298 && s1[3] == 148, java.util.Arrays.toString(s1));
         int[] s2 = PreviewViewportState.scissorRect(100.5f, 50.25f, 300f, 150f, 2f);
-        check("Scissor on a 2.0x HiDPI display uses framebuffer pixels (floor origin, ceil size)",
-                s2[0] == 203 && s2[1] == 102 && s2[2] == 596 && s2[3] == 296, java.util.Arrays.toString(s2));
+        check("Scissor on a 2.0x HiDPI display uses framebuffer pixels (edges rounded inward)",
+                s2[0] == 203 && s2[1] == 103 && s2[2] == 596 && s2[3] == 295, java.util.Arrays.toString(s2));
         int[] s3 = PreviewViewportState.scissorRect(0f, 0f, 1f, 1f, 1f);
         check("Scissor of a tiny panel never has negative size", s3[2] == 0 && s3[3] == 0, java.util.Arrays.toString(s3));
         int[] inter = PreviewViewportState.intersectScissor(new int[] {0, 0, 100, 100}, new int[] {50, 60, 100, 100});
@@ -1357,7 +1360,7 @@ public class CustomAutofitTestSuite {
                 overlay.contains("GL11.glScissor(") && overlay.contains("getScreenScaleMult()") && overlay.contains("GL11.GL_SCISSOR_BIT"), "scissor");
         check("Overlay draws ship at baseScale * zoom around the panned centre",
                 overlay.contains("baseScale * zoom") && overlay.contains("previewView.getPanX()"), "scale");
-        check("Preview hint wording has no developer jargon", overlay.contains("Scroll: Zoom  |  Drag: Pan  |  Right-click: Reset"), "hint");
+        check("Preview hint wording has no developer jargon", PickerText.PREVIEW_HINT.equals("Scroll: Zoom  |  Drag: Pan  |  Right-click: Reset"), "hint");
     }
 
     private static void testV144BuiltInWeaponGroups() throws Exception {
@@ -1389,7 +1392,7 @@ public class CustomAutofitTestSuite {
         }
         check("Twin built-in Thermal Pulse Cannons land in exactly ONE group", tpcGroups == 1, "groups=" + tpcGroups);
         check("Both tpc slots are in that same group", tpcGroup != null && tpcGroup.slotIds.contains("WS 010") && tpcGroup.slotIds.contains("WS 011"), String.valueOf(tpcGroup));
-        check("tpc group is LINKED manual", tpcGroup != null && tpcGroup.type == com.fs.starfarer.api.loading.WeaponGroupType.LINKED && !tpcGroup.autofire, String.valueOf(tpcGroup));
+        check("tpc group is LINKED autofire", tpcGroup != null && tpcGroup.type == com.fs.starfarer.api.loading.WeaponGroupType.LINKED && tpcGroup.autofire, String.valueOf(tpcGroup));
         check("Still only 4 tactical groups (Kinetic, HE/Energy, Missiles, PD) - no trailing 5th / 6th group", g.size() == 4, "size=" + g.size());
         check("Kinetic, Missile and PD groups are unchanged by the built-ins",
                 g.get(0).slotIds.equals(Arrays.asList("WS 001")) && g.get(2).slotIds.equals(Arrays.asList("WS 003"))
@@ -1587,6 +1590,119 @@ public class CustomAutofitTestSuite {
         check("Filter bar pills reuse the preset-button area-checkbox style", overlaySrc.contains("tt.addAreaCheckbox(pill.text()"), "style");
     }
 
+
+    private static Object proxyOf(Class<?> iface, final java.util.Map<String, Object> answers) {
+        return java.lang.reflect.Proxy.newProxyInstance(iface.getClassLoader(), new Class<?>[] { iface },
+                new java.lang.reflect.InvocationHandler() {
+                    @Override
+                    public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) {
+                        if (answers.containsKey(m.getName())) {
+                            Object v = answers.get(m.getName());
+                            if (v instanceof java.util.Map && a != null && a.length == 1) return ((java.util.Map<?, ?>) v).get(a[0]);
+                            return v;
+                        }
+                        if (m.getName().equals("hashCode")) return Integer.valueOf(3);
+                        if (m.getName().equals("equals")) return Boolean.valueOf(p == a[0]);
+                        Class<?> rt = m.getReturnType();
+                        if (rt == boolean.class) return Boolean.FALSE;
+                        if (rt == int.class) return Integer.valueOf(0);
+                        if (rt == float.class) return Float.valueOf(0f);
+                        return null;
+                    }
+                });
+    }
+
+    private static void testV146ApplyParityAndUiFixes() throws Exception {
+        System.out.println("-- v1.4.6 Apply/preview parity, live delegate, picker layout, Refit button placement --");
+
+        // (1) The native refit delegate must be created as a LIVE delegate (preview flag false) so syncUIWithVariant works.
+        Object[] args = RefitButtonInjector.nativeDelegateArgs("ship", "variant", "panel");
+        check("Native delegate args = (ship, variant, panel, previewFlag)", args.length == 4 && "ship".equals(args[0])
+                && "variant".equals(args[1]) && "panel".equals(args[2]), "len=" + args.length);
+        check("Native delegate preview flag is FALSE (vanilla createUI uses false; true makes syncUIWithVariant a no-op)",
+                Boolean.FALSE.equals(args[3]), String.valueOf(args[3]));
+        String injector = readText("src/com/customautofit/RefitButtonInjector.java");
+        check("Injector no longer passes Boolean.TRUE to the native delegate", !injector.contains("Boolean.TRUE"), "still TRUE");
+
+        // (2) Strip First removes exactly the removable, non-S-mod, non-perma, non-built-in hullmods - unlocked or not
+        java.util.Map<String, Object> v = new java.util.HashMap<String, Object>();
+        v.put("getNonBuiltInHullmods", new java.util.ArrayList<String>(Arrays.asList(
+                "fluxbreakers", "expanded_missile_racks", "integrated_targeting_unit", "converted_hangar", "smod_one", "perma_one")));
+        v.put("getSMods", new LinkedHashSet<String>(Collections.singletonList("smod_one")));
+        v.put("getPermaMods", new LinkedHashSet<String>(Collections.singletonList("perma_one")));
+        com.fs.starfarer.api.combat.ShipVariantAPI variant = (com.fs.starfarer.api.combat.ShipVariantAPI)
+                proxyOf(com.fs.starfarer.api.combat.ShipVariantAPI.class, v);
+        java.util.Map<String, Object> canMap = new java.util.HashMap<String, Object>();
+        for (String id : new String[] { "fluxbreakers", "expanded_missile_racks", "integrated_targeting_unit", "smod_one", "perma_one" }) {
+            canMap.put(id, Boolean.TRUE);
+        }
+        canMap.put("converted_hangar", Boolean.FALSE); // needs a dock
+        java.util.Map<String, Object> d = new java.util.HashMap<String, Object>();
+        d.put("isPlayerCampaignRefit", Boolean.TRUE);
+        d.put("canAddRemoveHullmodInPlayerCampaignRefit", canMap);
+        com.fs.starfarer.api.plugins.AutofitPlugin.AutofitPluginDelegate delegate =
+                (com.fs.starfarer.api.plugins.AutofitPlugin.AutofitPluginDelegate)
+                        proxyOf(com.fs.starfarer.api.plugins.AutofitPlugin.AutofitPluginDelegate.class, d);
+        // getAvailableHullmods deliberately empty: the installed mods are all "not unlocked"
+        List<String> removals = CustomAutofitPlugin.computeStripRemovals(variant, delegate);
+        check("Strip removes installed hullmods even when they are not unlocked (vanilla rule)",
+                removals.containsAll(Arrays.asList("fluxbreakers", "expanded_missile_racks", "integrated_targeting_unit")), removals.toString());
+        check("Strip keeps S-mods, perma-mods and hullmods the refit rules forbid removing here",
+                !removals.contains("smod_one") && !removals.contains("perma_one") && !removals.contains("converted_hangar") && removals.size() == 3,
+                removals.toString());
+        String plugin = readText("src/com/customautofit/CustomAutofitPlugin.java");
+        int occurrences = plugin.split("computeStripRemovals\\(current, delegate\\)", -1).length - 1;
+        check("doFit and the dry-run preview share computeStripRemovals (Apply == Preview for Strip First)", occurrences == 2, "uses=" + occurrences);
+        check("Preview keeps un-removable hullmods when stripping (same as Apply)", plugin.contains("Kept on ship (cannot be removed here)"), "missing");
+        check("Decision-report capacity includes Flux Coil / Distributor bonuses (log no longer says 16,000 for 17,800)",
+                plugin.contains("fluxCoilBonus(repSize)") && plugin.contains("+ coilBonus"), "missing");
+
+        // (3) DirectRefitDelegate fallback uses the vanilla removal rule, not the "unlocked" test
+        String direct = readText("src/com/customautofit/DirectRefitDelegate.java");
+        check("DirectRefitDelegate.canAddRemove uses canBeAddedOrRemovedNow and not knowsHullMod",
+                direct.contains("canBeAddedOrRemovedNow") && !direct.contains("knowsHullMod"), "rule");
+        check("DirectRefitDelegate syncs the ShipDisplay as well as the RefitPanel", direct.contains("syncDisplayWithVariant"), "sync");
+
+        // (4) Active-preset description can never exceed its two-line box
+        boolean allFit = true;
+        StringBuilder bad = new StringBuilder();
+        for (FitPreset p : FitPreset.values()) {
+            for (float w = 300f; w <= 760f; w += 20f) {
+                String line = PickerText.activePresetLine(p, w);
+                int budget = (int) Math.floor(PickerText.charsPerLine(w) * PickerText.ACTIVE_LINES * 0.9f);
+                if (line.length() > budget + 3 || !line.startsWith("Active (")) {
+                    allFit = false;
+                    bad.append(p).append("@").append(w).append(" ");
+                }
+            }
+        }
+        check("Every preset description fits 2 lines at every picker width (never overlaps Cargo/Storage row)", allFit, bad.toString());
+        String longText = "Active (Specialized): Missile Boat - Fills every missile slot first with the strongest missiles; recommends Expanded Missile Racks & ECCM Package; capacitors first.";
+        String clamped = PickerText.clampToLines(longText, 40, 2);
+        check("clampToLines truncates at a word boundary with ...", clamped.endsWith("...") && clamped.length() <= 72 && !clamped.contains("  "), clamped);
+        check("clampToLines leaves short text alone", "Active (Core): Burst".equals(PickerText.clampToLines("Active (Core): Burst", 40, 2)), "changed");
+        check("Wide window shows Missile Boat in full", PickerText.activePresetLine(FitPreset.MISSILE_BOAT, 640f).endsWith("capacitors first."),
+                PickerText.activePresetLine(FitPreset.MISSILE_BOAT, 640f));
+        String overlay = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        check("Overlay reserves a fixed-height box for the active preset line", overlay.contains("ACTIVE_DESC_H") && overlay.contains("activeDescRow"), "box");
+
+        // (5) Preview subtitle fits with margin
+        float hintW = PickerText.PREVIEW_HINT.length() * PickerText.AVG_CHAR_W;
+        check("Preview hint fits a 380 px column with margin", hintW < 330f && !PickerText.PREVIEW_HINT.contains("Nothing"), "w=" + hintW);
+        check("Preview heading carries the 'nothing changes until Apply' reassurance", PickerText.PREVIEW_HEADING.contains("nothing changes until Apply"), PickerText.PREVIEW_HEADING);
+
+        // (6) Custom Autofit button placement: same cut style as vanilla (BL_TR in vanilla R.class), 4 px column gap
+        check("Column gap is 4 px like vanilla", near(RefitButtonInjector.COLUMN_GAP, 4f), "gap");
+        check("Button X aligns with the Next w/ free OP column when known",
+                near(RefitButtonInjector.computeButtonRelX(100f, 150f, 190f, Float.valueOf(344f)), 244f), "x");
+        check("Button X falls back to Autofit right edge + 4 px",
+                near(RefitButtonInjector.computeButtonRelX(100f, 150f, 190f, null), 244f), "x");
+        check("Next w/ free OP label recognised with or without space",
+                RefitButtonInjector.isNextFreeOpButtonText("Next w/ free OP") && RefitButtonInjector.isNextFreeOpButtonText("Next w/free OP")
+                        && !RefitButtonInjector.isNextFreeOpButtonText("Autofit... [V]") && !RefitButtonInjector.isNextFreeOpButtonText(null), "label");
+        check("Custom Autofit button uses vanilla C2_MENU cut style and zero left inset", injector.contains("CutStyle.C2_MENU") && injector.contains("btn.getPosition().inTL(0f, 0f)"), "cut+inset");
+    }
+
     private static void testV140WeaponGroupPlanner() {
         System.out.println("-- v1.4.0 Smart Weapon Group Assignment (WeaponGroupPlanner) --");
         List<WeaponGroupPlanner.WeaponSlotInfo> mixed = Arrays.asList(
@@ -1600,11 +1716,11 @@ public class CustomAutofitTestSuite {
         );
         List<WeaponGroupPlanner.PlannedGroup> groups = WeaponGroupPlanner.plan(mixed);
         check("Mixed warship produces 4 clean tactical groups", groups.size() == 4, "size=" + groups.size());
-        check("Group 1 is Kinetic LINKED manual",
-                groups.get(0).slotIds.size() == 2 && groups.get(0).type == com.fs.starfarer.api.loading.WeaponGroupType.LINKED && !groups.get(0).autofire,
+        check("Group 1 is Kinetic LINKED AUTOFIRE ON",
+                groups.get(0).slotIds.size() == 2 && groups.get(0).type == com.fs.starfarer.api.loading.WeaponGroupType.LINKED && groups.get(0).autofire,
                 groups.get(0).label);
-        check("Group 2 is HE/Energy Strike LINKED manual",
-                groups.get(1).slotIds.size() == 1 && groups.get(1).type == com.fs.starfarer.api.loading.WeaponGroupType.LINKED && !groups.get(1).autofire,
+        check("Group 2 is HE/Energy Strike LINKED AUTOFIRE ON",
+                groups.get(1).slotIds.size() == 1 && groups.get(1).type == com.fs.starfarer.api.loading.WeaponGroupType.LINKED && groups.get(1).autofire,
                 groups.get(1).label);
         check("Group 3 is heavy Missiles ALTERNATING manual",
                 groups.get(2).slotIds.size() == 2 && groups.get(2).type == com.fs.starfarer.api.loading.WeaponGroupType.ALTERNATING && !groups.get(2).autofire,
@@ -1957,6 +2073,362 @@ public class CustomAutofitTestSuite {
             for (Class<?> pt : c.getParameterTypes()) if (pt == com.fs.starfarer.api.campaign.CoreUIAPI.class) ctorHasUi = true;
         }
         check("DirectRefitDelegate constructor takes a CoreUIAPI", ctorHasUi, "no CoreUIAPI param");
+    }
+
+
+    // ===================================================================================================================
+    // v1.4.6 UI scaling audit: 100% / 125% / 150% on 1920x1080 and 2560x1440 (all geometry in LOGICAL UI units)
+    // ===================================================================================================================
+
+    /** Minimal AngelCode BMFont reader (xadvance table) for the real Starsector fonts, so text-fit tests use true glyph widths. */
+    private static final class BmFont {
+        final java.util.Map<Integer, Integer> adv = new HashMap<Integer, Integer>();
+        int lineHeight = 15;
+
+        static BmFont load(String name) {
+            String dir = System.getenv("STARSECTOR_DIR");
+            if (dir == null || dir.isEmpty()) dir = "/workspace/starsector-linux/starsector";
+            java.io.File f = new java.io.File(dir + "/graphics/fonts/" + name + ".fnt");
+            if (!f.isFile()) return null;
+            BmFont font = new BmFont();
+            try {
+                for (String line : java.nio.file.Files.readAllLines(f.toPath(), java.nio.charset.StandardCharsets.ISO_8859_1)) {
+                    if (line.startsWith("char ")) {
+                        int id = fieldInt(line, "id=");
+                        font.adv.put(Integer.valueOf(id), Integer.valueOf(fieldInt(line, "xadvance=")));
+                    } else if (line.startsWith("common ")) {
+                        font.lineHeight = fieldInt(line, "lineHeight=");
+                    }
+                }
+            } catch (java.io.IOException e) {
+                return null;
+            }
+            return font;
+        }
+
+        private static int fieldInt(String line, String key) {
+            int i = line.indexOf(key) + key.length();
+            int j = i;
+            while (j < line.length() && (Character.isDigit(line.charAt(j)) || line.charAt(j) == '-')) j++;
+            return Integer.parseInt(line.substring(i, j));
+        }
+
+        float width(String text) {
+            float w = 0f;
+            for (int i = 0; i < text.length(); i++) {
+                Integer a = adv.get(Integer.valueOf(text.charAt(i)));
+                w += a != null ? a.intValue() : 8;
+            }
+            return w;
+        }
+
+        /** Greedy word wrap like Starsector's label wrapping; returns the number of lines needed for maxW. */
+        int lines(String text, float maxW) {
+            int lines = 1;
+            float x = 0f;
+            float space = width(" ");
+            for (String word : text.split(" ")) {
+                float ww = width(word);
+                if (x > 0f && x + space + ww > maxW) {
+                    lines++;
+                    x = ww;
+                } else {
+                    x += (x > 0f ? space : 0f) + ww;
+                }
+            }
+            return lines;
+        }
+    }
+
+    /** {name, physical width, physical height, scale}. */
+    private static final float[][] SCALE_CASES = {
+        {1920f, 1080f, 1.0f}, {1920f, 1080f, 1.25f}, {1920f, 1080f, 1.5f},
+        {2560f, 1440f, 1.0f}, {2560f, 1440f, 1.25f}, {2560f, 1440f, 1.5f},
+        {1280f, 768f, 1.0f}, {1280f, 720f, 1.0f}
+    };
+
+    private static String caseName(float[] c) {
+        return (int) c[0] + "x" + (int) c[1] + " @" + Math.round(c[2] * 100f) + "%";
+    }
+
+    private static boolean near(float a, float b, float eps) {
+        return Math.abs(a - b) <= eps;
+    }
+
+    private static void testV146UiScalingAudit() throws Exception {
+        System.out.println("-- v1.4.6 UI scaling audit (100% / 125% / 150%, 1920x1080 + 2560x1440) --");
+        BmFont small = BmFont.load("insignia15LTaa");      // Fonts.DEFAULT_SMALL (settings.json defaultFont)
+        BmFont large = BmFont.load("insignia21LTaa");      // widest plausible heading font (conservative)
+        BmFont btnFont = BmFont.load("orbitron12");        // widest plausible default button font (orbitron12condensed is narrower)
+        BmFont orb20 = BmFont.load("orbitron20aa");        // vanilla Refit button font
+        boolean fonts = small != null && large != null && orb20 != null && btnFont != null;
+        check("Starsector bitmap fonts located for exact text-width checks (STARSECTOR_DIR or /workspace/starsector-linux)", fonts, "fonts missing");
+
+        // ---- logical screen sizes follow the documented physical / scale rule ----
+        float[][] expectLogical = {{1920f, 1080f}, {1536f, 864f}, {1280f, 720f}, {2560f, 1440f}, {2048f, 1152f}, {1706.6666f, 960f}, {1280f, 768f}, {1280f, 720f}};
+        for (int i = 0; i < SCALE_CASES.length; i++) {
+            float[] c = SCALE_CASES[i];
+            float lw = c[0] / c[2];
+            float lh = c[1] / c[2];
+            check("Logical size " + caseName(c) + " = " + expectLogical[i][0] + " x " + expectLogical[i][1],
+                    near(lw, expectLogical[i][0], 0.01f) && near(lh, expectLogical[i][1], 0.01f), lw + "x" + lh);
+        }
+
+        for (float[] c : SCALE_CASES) {
+            float scale = c[2];
+            float sw = c[0] / scale;
+            float sh = c[1] / scale;
+            String nm = caseName(c);
+            for (int carrierI = 0; carrierI < 2; carrierI++) {
+                boolean carrier = carrierI == 1;
+                PickerLayout L = PickerLayout.compute(sw, sh, scale, carrier);
+                String tag = nm + (carrier ? " carrier" : " non-carrier");
+
+                // --- modal size, clamping and margins ---
+                float left = L.dialogX;
+                float right = sw - L.dialogX - L.dialogW;
+                float top = L.dialogY;
+                float bottom = sh - L.dialogY - L.dialogH;
+                float snapTol = 1f / scale;
+                check("[" + tag + "] modal is " + (int) L.dialogW + "x" + (int) L.dialogH + " inside " + sw + "x" + sh + " with >=30px margin on all 4 sides",
+                        left >= 30f - snapTol && right >= 30f - snapTol && top >= 30f - snapTol && bottom >= 30f - snapTol
+                                && L.dialogW <= 1180f && L.dialogH <= 700f,
+                        "L" + left + " R" + right + " T" + top + " B" + bottom);
+                check("[" + tag + "] modal is centred within one physical pixel",
+                        Math.abs(left - right) <= snapTol + 0.01f && Math.abs(top - bottom) <= snapTol + 0.01f, "L" + left + " R" + right + " T" + top + " B" + bottom);
+                float px = L.dialogX * scale;
+                float py = L.dialogY * scale;
+                check("[" + tag + "] modal origin lies on a whole physical pixel (no half-pixel text blur)",
+                        near(px, Math.round(px), 0.002f) && near(py, Math.round(py), 0.002f), px + "," + py);
+                check("[" + tag + "] modal width and height are whole logical units", L.dialogW == Math.floor(L.dialogW) && L.dialogH == Math.floor(L.dialogH), L.dialogW + "x" + L.dialogH);
+                if (sw >= 1240f && sh >= 760f) {
+                    check("[" + tag + "] big screens get the full 1180x700 window", L.dialogW == 1180f && L.dialogH == 700f, L.dialogW + "x" + L.dialogH);
+                }
+                if (sh < 740f && sw >= 1240f) {
+                    check("[" + tag + "] 720-high screens get 1180x660 (30px top/bottom)", L.dialogW == 1180f && L.dialogH == 660f, L.dialogW + "x" + L.dialogH);
+                }
+
+                // --- column geometry ---
+                check("[" + tag + "] left + gap + right columns fill the inner width exactly",
+                        near(L.leftW + PickerLayout.COL_GAP + L.rightW, L.innerW, 0.001f) && near(L.rightX, PickerLayout.PAD + L.leftW + PickerLayout.COL_GAP, 0.001f), "cols");
+                check("[" + tag + "] divider is centred in the column gap",
+                        near(L.dividerX, PickerLayout.PAD + L.leftW + PickerLayout.COL_GAP / 2f, 0.001f)
+                                && L.dividerX > PickerLayout.PAD + L.leftW && L.dividerX < L.rightX, "divider " + L.dividerX);
+                check("[" + tag + "] right column ends exactly at the right padding", near(L.rightX + L.rightW, L.dialogW - PickerLayout.PAD, 0.001f), "rightEdge");
+
+                // --- vertical stacking, left column: header -> filter bar -> hullmod list -> footer ---
+                for (int rows = 1; rows <= 3; rows++) {
+                    float listTop = L.listTopY(rows);
+                    float listH = L.listHeight(rows);
+                    check("[" + tag + "] " + rows + "-row filter bar sits below the left header (no overlap) and above the list",
+                            L.filterTopY >= L.columnsTopY + L.leftHeaderH && listTop >= L.filterTopY + rows * 24f - 0.001f, "top " + listTop);
+                    check("[" + tag + "] hullmod list with " + rows + " filter row(s) is >= 176px (4 rows) tall and ends above the footer",
+                            listH >= 176f && listTop + listH <= L.contentBottomY() + 0.001f && L.contentBottomY() <= L.dialogH - 56f, "listH " + listH);
+                }
+
+                // --- right column: heading, ship preview, stats ---
+                check("[" + tag + "] ship preview box sits below the preview heading and above the stats pane",
+                        L.shipPreviewTopY >= L.columnsTopY + PickerLayout.PREVIEW_HEADER_H
+                                && L.previewTopY >= L.shipPreviewTopY + PickerLayout.SHIP_PREVIEW_H, "y " + L.shipPreviewTopY + "/" + L.previewTopY);
+                check("[" + tag + "] preview stats pane is >= 300px tall and ends above the footer (no overflow)",
+                        L.previewH >= 300f && L.previewTopY + L.previewH <= L.contentBottomY() + 0.001f, "previewH " + L.previewH);
+                check("[" + tag + "] preview stats have an 8px left inset and keep the scroll bar clear on the right",
+                        PickerLayout.PREVIEW_PAD_L >= 6f && PickerLayout.PREVIEW_PAD_L <= 10f
+                                && near(PickerLayout.PREVIEW_PAD_L + L.previewElementW, L.rightW, 0.001f)
+                                && near(L.previewHeadingW + PickerLayout.SCROLLBAR_W, L.previewElementW, 0.001f), "pad");
+
+                // --- left column rows ---
+                check("[" + tag + "] 3 preset buttons + 2 gaps fill the left row exactly and fit the column",
+                        near(L.presetBtnW * 3f + PickerLayout.PRESET_GAP * 2f, L.leftRowW, 0.01f) && L.leftRowW <= L.leftW, "presetW " + L.presetBtnW);
+                float[] tw = PickerLayout.toggleWidths(L.leftRowW);
+                float sum = 0f;
+                for (float v : tw) sum += v;
+                check("[" + tag + "] 5 toggles sum to the row width (no overflow, no overlap)", near(sum, L.leftRowW, 0.01f) && tw[4] > 0f, "sum " + sum);
+                float statusRight = L.statusW;
+                float clearLeft = L.leftRowW - PickerLayout.CLEAR_FROM_RIGHT;
+                float clearRight = clearLeft + PickerLayout.CLEAR_BTN_W;
+                float incLeft = L.leftRowW - PickerLayout.INCOMPAT_W;
+                check("[" + tag + "] action row: status < Clear Selected < Show Incompatible, none overlapping, all inside the column",
+                        statusRight <= clearLeft - 4f && clearRight <= incLeft - 4f && incLeft + PickerLayout.INCOMPAT_W <= L.leftW + 0.001f, "s" + statusRight + " c" + clearLeft + "-" + clearRight + " i" + incLeft);
+                float footerRowW = L.innerW - 6f;
+                float applyR = PickerLayout.APPLY_W;
+                float saveL = PickerLayout.APPLY_W + PickerLayout.FOOTER_GAP;
+                float saveR = saveL + PickerLayout.SAVE_W;
+                float cancelL = footerRowW - PickerLayout.CANCEL_W;
+                check("[" + tag + "] footer: Apply | Save | Cancel do not overlap and stay inside the window",
+                        applyR < saveL && saveR + 20f < cancelL && footerRowW <= L.innerW && cancelL + PickerLayout.CANCEL_W <= L.innerW, "a" + applyR + " s" + saveL + "-" + saveR + " c" + cancelL);
+
+                // --- exact text fits (real Starsector bitmap fonts) ---
+                if (fonts) {
+                    for (FitPreset p : FitPreset.values()) {
+                        String lbl = "* " + p.getButtonLabel();
+                        check("[" + tag + "] preset button '" + p.getButtonLabel() + "' fits even in the 21pt font (" + large.width(lbl) + " of " + L.presetBtnW + ")",
+                                large.width(lbl) + 24f <= L.presetBtnW, "w " + large.width(lbl));
+                        String line = PickerText.activePresetLine(p, L.leftRowW);
+                        int ln = small.lines(line, L.leftRowW - 8f);
+                        check("[" + tag + "] active-preset description for " + p.getButtonLabel() + " wraps to <= 2 lines (32px box holds 2x" + small.lineHeight + ")",
+                                ln <= PickerText.ACTIVE_LINES && PickerText.ACTIVE_LINES * small.lineHeight + 2 <= 32, "lines " + ln);
+                    }
+                    String[] tg = {"Cargo", "Storage", "Market", "Black Mkt", "Strip First"};
+                    for (int t = 0; t < tg.length; t++) {
+                        check("[" + tag + "] toggle '" + tg[t] + "' (box + label) fits its slot: " + (small.width(tg[t]) + 24f) + " <= " + tw[t],
+                                small.width(tg[t]) + 24f <= tw[t], "w");
+                    }
+                    float worst = 0f;
+                    final BmFont sf = small;
+                    for (int[] v : new int[][] {{0, 0, 0, 0, 0}, {12, 45, 2, 123, 150}, {30, 999, 2, 999, 999}, {99, 9999, 2, 999, 999}}) {
+                        String st = PickerText.statusLine(v[0], v[1], v[2], 2, v[3], v[4], L.statusW - 8f, new PickerText.Measurer() {
+                            @Override public float width(String t) { return sf.width(t); }
+                        });
+                        worst = Math.max(worst, small.width(st));
+                    }
+                    check("[" + tag + "] worst-case 'Selected: X (Y OP) | Logistics: A/B | Compatible: C/D' (" + worst + "px) fits one line before Clear Selected (" + L.statusW + ")",
+                            worst <= L.statusW - 8f, "w " + worst);
+                    check("[" + tag + "] 'Clear Selected' and 'Show Incompatible' fit their controls",
+                            btnFont.width("Clear Selected") + 12f <= PickerLayout.CLEAR_BTN_W && small.width("Show Incompatible") + 24f <= PickerLayout.INCOMPAT_W,
+                            btnFont.width("Clear Selected") + " / " + small.width("Show Incompatible"));
+                    check("[" + tag + "] Apply / Save / Cancel labels fit their buttons with padding (Orbitron 12, widest default button font)",
+                            btnFont.width("Apply & Buy (1,234,567 cr)") + 16f <= PickerLayout.APPLY_W && btnFont.width("Apply Custom Autofit (0 cr)") + 16f <= PickerLayout.APPLY_W
+                                    && btnFont.width("Save Selections Only") + 16f <= PickerLayout.SAVE_W && btnFont.width("Cancel (Esc)") + 16f <= PickerLayout.CANCEL_W,
+                            btnFont.width("Apply & Buy (1,234,567 cr)") + "/" + btnFont.width("Save Selections Only") + "/" + btnFont.width("Cancel (Esc)"));
+                    check("[" + tag + "] right column heading + zoom/pan hint fit inside the column (21pt font worst case)",
+                            large.width(PickerText.PREVIEW_HEADING) + 8f <= L.rightW && large.width(PickerText.PREVIEW_HINT) + 8f <= L.rightW,
+                            large.width(PickerText.PREVIEW_HEADING) + "/" + large.width(PickerText.PREVIEW_HINT) + " of " + L.rightW);
+
+                    // tag filter pills: 8 vanilla tags + modded tags wrap onto <= 3 rows, never overlap or leave the bar
+                    String[] pills = {"All (123)", "Selected (12)", "Defenses (45)", "Engines (30)", "Logistics (20)", "Weapons (22)", "Special (15)", "Requires Dock (9)"};
+                    for (int modded = 0; modded <= 4; modded += 2) {
+                        java.util.List<String> names = new ArrayList<String>(Arrays.asList(pills));
+                        if (modded >= 2) { names.add("Carriers (3)"); names.add("Fleet Control (7)"); }
+                        if (modded >= 4) { names.add("Phase Ships (5)"); names.add("Industrial Planning (2)"); }
+                        float[] ws = new float[names.size()];
+                        for (int k = 0; k < ws.length; k++) ws[k] = (float) Math.ceil(small.width(names.get(k))) + 18f;
+                        HullmodTagFilter.Slot[] slots = HullmodTagFilter.layout(ws, L.leftRowW, 4f);
+                        int rowsUsed = HullmodTagFilter.rowCount(slots);
+                        boolean clean = true;
+                        for (int a = 0; a < slots.length; a++) {
+                            if (slots[a].x < 0f || slots[a].x + slots[a].width > L.leftRowW + 0.02f) clean = false;
+                            for (int b = a + 1; b < slots.length; b++) {
+                                if (slots[a].row == slots[b].row && slots[a].x < slots[b].x + slots[b].width && slots[b].x < slots[a].x + slots[a].width) clean = false;
+                            }
+                        }
+                        check("[" + tag + "] " + names.size() + " filter pills wrap onto " + rowsUsed + " row(s) without overlap / overflow"
+                                + (modded == 0 ? " (2 rows max for the standard tags)" : ""),
+                                clean && rowsUsed <= (modded == 0 ? 2 : 3) && L.listHeight(rowsUsed) >= 176f, "rows " + rowsUsed);
+                    }
+                }
+            }
+
+            // --- ship preview scissor (physical framebuffer pixels) for the real picker geometry ---
+            PickerLayout L = PickerLayout.compute(sw, sh, scale, false);
+            float panelX = L.dialogX + L.rightX;
+            float panelTopFromTop = L.dialogY + L.shipPreviewTopY;
+            float panelW = L.rightW;
+            float panelH = PickerLayout.SHIP_PREVIEW_H;
+            float panelY = sh - panelTopFromTop - panelH; // UI y grows upward
+            int[] sc = PreviewViewportState.scissorRect(panelX, panelY, panelW, panelH, scale);
+            float idealX0 = (panelX + 1f) * scale;
+            float idealX1 = (panelX + panelW - 1f) * scale;
+            float idealY0 = (panelY + 1f) * scale;
+            float idealY1 = (panelY + panelH - 1f) * scale;
+            check("[" + nm + "] scissor " + Arrays.toString(sc) + " never leaves the frame interior (rounded inward)",
+                    sc[0] >= idealX0 - 0.002f && sc[0] + sc[2] <= idealX1 + 0.002f && sc[1] >= idealY0 - 0.002f && sc[1] + sc[3] <= idealY1 + 0.002f,
+                    Arrays.toString(sc));
+            check("[" + nm + "] scissor loses less than 1 physical pixel per side versus the ideal interior",
+                    sc[0] - idealX0 < 1f && idealX1 - (sc[0] + sc[2]) < 1f && sc[1] - idealY0 < 1f && idealY1 - (sc[1] + sc[3]) < 1f, Arrays.toString(sc));
+            check("[" + nm + "] scissor is inside the framebuffer and non-empty",
+                    sc[0] >= 0 && sc[1] >= 0 && sc[0] + sc[2] <= Math.round(c[0]) && sc[1] + sc[3] <= Math.round(c[1]) && sc[2] > 0 && sc[3] > 0, Arrays.toString(sc));
+            int expectW = (int) Math.floor(idealX1 + 0.001f) - (int) Math.ceil(idealX0 - 0.001f);
+            check("[" + nm + "] scissor width is " + expectW + " physical px = (panel width - 2) * scale rounded inward",
+                    sc[2] == expectW && Math.abs(sc[2] - (panelW - 2f) * scale) < 2f, "w " + sc[2]);
+            float eff = PreviewViewportState.effectiveScale(scale, c[0], sw);
+            check("[" + nm + "] effective scissor scale equals getScreenScaleMult() when physical/logical agree", near(eff, scale, 0.0001f), "eff " + eff);
+
+            // --- zoom anchored on the cursor and drag pan, with the cursor in logical coordinates (physical / scale) ---
+            float cursorPhysX = (panelX + panelW * 0.8f) * scale;
+            float cursorPhysY = (panelY + panelH * 0.3f) * scale;
+            float curX = cursorPhysX / scale;
+            float curY = cursorPhysY / scale;
+            float cdx = curX - (panelX + panelW * 0.5f);
+            float cdy = curY - (panelY + panelH * 0.5f);
+            PreviewViewportState pv = new PreviewViewportState();
+            pv.setExtents(panelW, panelH, 300f, 120f);
+            float shipPtBeforeX = (cdx - pv.getPanX()) / pv.getZoom();
+            float shipPtBeforeY = (cdy - pv.getPanY()) / pv.getZoom();
+            pv.zoomAt(2, cdx, cdy);
+            float shipPtAfterX = (cdx - pv.getPanX()) / pv.getZoom();
+            float shipPtAfterY = (cdy - pv.getPanY()) / pv.getZoom();
+            check("[" + nm + "] wheel zoom keeps the ship point under the cursor fixed (logical coords)",
+                    pv.getZoom() > 1.4f && near(shipPtBeforeX, shipPtAfterX, 0.01f) && near(shipPtBeforeY, shipPtAfterY, 0.01f),
+                    shipPtBeforeX + "/" + shipPtAfterX + " " + shipPtBeforeY + "/" + shipPtAfterY);
+            pv.zoomAt(4, cdx, cdy);
+            float panX0 = pv.getPanX();
+            float panY0 = pv.getPanY();
+            pv.onLeftDown(curX, curY, 10000L);
+            pv.dragTo(curX - 12f / scale, curY + 9f / scale); // mouse moved 12 / 9 physical px
+            check("[" + nm + "] dragging 12x9 physical px pans by 12/" + scale + " x 9/" + scale + " logical units",
+                    near(pv.getPanX() - panX0, -12f / scale, 0.01f) || pv.getPanX() == -pv.maxPanX(),
+                    "dx " + (pv.getPanX() - panX0) + " dy " + (pv.getPanY() - panY0));
+            pv.endDrag();
+            check("[" + nm + "] a cursor on the panel centre hits, 0.5 logical px outside does not",
+                    PreviewViewportState.contains(panelX, panelY, panelW, panelH, panelX + panelW * 0.5f, panelY + panelH * 0.5f)
+                            && !PreviewViewportState.contains(panelX, panelY, panelW, panelH, panelX - 0.5f, panelY + 10f)
+                            && !PreviewViewportState.contains(panelX, panelY, panelW, panelH, panelX + 10f, panelY + panelH + 0.5f), "contains");
+
+            // --- Refit button: all in logical units, so identical at every scale ---
+            float parentX = (sw - 1100f) * 0.5f;       // fractional at 150% on 2560 (e.g. 303.33)
+            float parentY = (sh - 640f) * 0.5f;
+            float vanillaX = parentX + 188f;
+            float nextX = parentX + 392.3333f;
+            float relX = RefitButtonInjector.computeButtonRelX(parentX, vanillaX, 190f, Float.valueOf(nextX));
+            check("[" + nm + "] Custom Autofit button x = Next w/free OP x exactly (relX + parentX == nextX)", near(parentX + relX, nextX, 0.0005f), "x " + (parentX + relX));
+            float relX2 = RefitButtonInjector.computeButtonRelX(parentX, vanillaX, 190f, null);
+            check("[" + nm + "] fallback x = Autofit right edge + 4px column gap", near(parentX + relX2, vanillaX + 190f + 4f, 0.0005f), "x " + (parentX + relX2));
+        }
+
+        // ---- Refit button width / label ----
+        check("Refit button keeps vanilla's 190px width (Autofit / Next w/free OP column)", RefitButtonInjector.computeButtonWidth(190f) == 190f, "190");
+        check("Refit button follows a vanilla width between 186 and 260", RefitButtonInjector.computeButtonWidth(200f) == 200f && RefitButtonInjector.computeButtonWidth(186f) == 186f
+                && RefitButtonInjector.computeButtonWidth(260f) == 260f, "range");
+        check("Refit button falls back to 190 for a too-narrow (label would clip) or oversized vanilla width",
+                RefitButtonInjector.computeButtonWidth(150f) == 190f && RefitButtonInjector.computeButtonWidth(185.9f) == 190f
+                        && RefitButtonInjector.computeButtonWidth(300f) == 190f && RefitButtonInjector.computeButtonWidth(0f) == 190f, "fallback");
+        if (fonts) {
+            float label = orb20.width("Custom Autofit... [B]");
+            check("'Custom Autofit... [B]' (" + label + "px in Orbitron 20) fits the narrowest allowed button with >= 20px of padding",
+                    label + 20f <= RefitButtonInjector.MIN_BTN_W && label + 20f <= RefitButtonInjector.computeButtonWidth(190f), "label " + label);
+            check("'Custom Autofit... [B]' is wider than vanilla 'Autofit... [V]' but not wider than 'Next w/free OP' + 40px",
+                    label > orb20.width("Autofit... [V]") && label <= orb20.width("Next w/free OP") + 40f, "label " + label);
+        }
+
+        // ---- scissor helpers ----
+        check("effectiveScale: documented scale wins when physical/logical agree (1.5x on 2560: 1706.67)", near(PreviewViewportState.effectiveScale(1.5f, 2560f, 1706.6666f), 1.5f, 1e-4f), "eff");
+        check("effectiveScale: a truncated logical size (1706) does not move the scale by a pixel", near(PreviewViewportState.effectiveScale(1.5f, 2560f, 1706f), 1.5f, 1e-4f), "eff");
+        check("effectiveScale: a wildly disagreeing scale (1.25 reported, 1.92 real) uses the real ratio", near(PreviewViewportState.effectiveScale(1.25f, 1920f, 1000f), 1.92f, 1e-4f), "eff");
+        check("effectiveScale: invalid inputs fall back to 1.0", PreviewViewportState.effectiveScale(0f, 0f, 0f) == 1f && PreviewViewportState.effectiveScale(-1f, 1920f, 0f) == 1f, "fallback");
+        int[] r125 = PreviewViewportState.scissorRect(222.4f, 100.8f, 473f, 148f, 1.25f);
+        float rx0 = (222.4f + 1f) * 1.25f;
+        float rx1 = (222.4f + 473f - 1f) * 1.25f;
+        check("scissor at 1.25x of a fractional panel is rounded inward on both edges (old floor/ceil leaked up to 2 px)",
+                r125[0] >= rx0 - 0.002f && r125[0] + r125[2] <= rx1 + 0.002f && r125[0] - rx0 < 1f && rx1 - (r125[0] + r125[2]) < 1f, Arrays.toString(r125));
+        int[] r15 = PreviewViewportState.scissorRect(263.3333f, 96f, 473f, 148f, 1.5f);
+        check("scissor at 1.5x rounds the half-pixel left/bottom edges up and the right/top edges down", r15[0] == 397 && r15[2] == 706 && r15[1] == 146 && r15[3] == 218, Arrays.toString(r15));
+        check("snap() puts a 1.25x half-pixel origin on a whole physical pixel", near(PickerLayout.snap(222.5f / 1.25f, 1.25f) * 1.25f, 223f, 0.001f)
+                && PickerLayout.snap(370f, 1f) == 370f && near(PickerLayout.snap(263.3333f, 1.5f) * 1.5f, 395f, 0.001f), "snap");
+
+        // ---- source wiring ----
+        String overlaySrc = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        check("Overlay derives its window geometry from PickerLayout and snaps the window origin (no inMid on the dialog)",
+                overlaySrc.contains("PickerLayout.compute(") && overlaySrc.contains("inTL(layout.dialogX, layout.dialogY)") && !overlaySrc.contains("addComponent(dialogPanel).inMid()"), "layout wiring");
+        check("Overlay scissor uses PreviewViewportState.effectiveScale(getScreenScaleMult(), pixels, logical)",
+                overlaySrc.contains("PreviewViewportState.effectiveScale(") && overlaySrc.contains("getScreenScaleMult()") && overlaySrc.contains("getScreenWidthPixels()"), "scissor wiring");
+        check("Overlay preview stats use the 8px left inset and scroll-bar-safe heading width (no rightW - 14f, no inTL(0,0) for the stats)",
+                overlaySrc.contains("PickerLayout.PREVIEW_PAD_L") && overlaySrc.contains("layout.previewHeadingW") && !overlaySrc.contains("rightW - 14f")
+                        && !overlaySrc.contains("previewHolder.addUIElement(previewElement).inTL(0f, 0f)"), "inset wiring");
+        check("Overlay status line goes through PickerText.statusLine (single-line fallback)", overlaySrc.contains("PickerText.statusLine(") && !overlaySrc.contains("\"Selected: \" + selCount"), "status wiring");
+        String injectorSrc = readText("src/com/customautofit/RefitButtonInjector.java");
+        check("Injector sizes the button with computeButtonWidth(vanilla width) and positions it with inBL(relX, relY) + inTL(0,0)",
+                injectorSrc.contains("computeButtonWidth(vPos.getWidth())") && injectorSrc.contains("inBL(relX, relY)") && injectorSrc.contains("btn.getPosition().inTL(0f, 0f)"), "injector wiring");
     }
 
 }

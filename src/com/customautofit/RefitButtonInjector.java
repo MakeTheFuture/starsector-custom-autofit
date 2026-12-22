@@ -60,6 +60,9 @@ public class RefitButtonInjector implements EveryFrameScript {
     /** Vanilla Refit buttons (Autofit..., Strip, Weapon groups..., Undo) are 190 x 25 (R.class in starfarer_obf.jar). */
     private static final float BTN_W = 190f;
     private static final float BTN_H = 26f;
+    /** Narrowest button that still shows "Custom Autofit... [B]" (Orbitron 20 label is ~162 logical px wide) with side padding. */
+    static final float MIN_BTN_W = 186f;
+    static final float MAX_BTN_W = 260f;
 
     /** Set to true once the direct Refit button has successfully mounted on this session. */
     private static volatile boolean attachedOnSession = false;
@@ -76,6 +79,44 @@ public class RefitButtonInjector implements EveryFrameScript {
                 && cls != DirectRefitDelegate.class) {
             observedDelegateClass = cls;
         }
+    }
+
+    /**
+     * Gap in logical px between Refit button columns (vanilla: Weapon groups / Autofit / Custom column pitch).
+     */
+    static final float COLUMN_GAP = 4f;
+
+    /**
+     * Constructor arguments for Starsector's native refit delegate (ShipAPI, HullVariantSpec, RefitPanel, boolean).
+     * The last argument is the delegate's PREVIEW flag. Vanilla's Autofit dialog passes false for the delegate it
+     * applies with (createUI) and true only for the throw-away delegate that renders its own preview (updatePreview).
+     * A preview delegate skips every ShipDisplay / RefitPanel sync (syncUIWithVariant is a no-op) and edits the
+     * variant directly, so passing true made Apply leave the Refit screen showing the old loadout (v1.4.5 bug).
+     */
+    static Object[] nativeDelegateArgs(Object ship, Object variant, Object refitPanel) {
+        return new Object[] { ship, variant, refitPanel, Boolean.FALSE };
+    }
+
+    /** X (relative to the Refit panel) of the Custom Autofit button: the Next w/ free OP column when known, else Autofit's right edge + COLUMN_GAP. */
+    static float computeButtonRelX(float parentX, float autofitX, float autofitW, Float nextColumnX) {
+        if (nextColumnX != null) return nextColumnX.floatValue() - parentX;
+        return (autofitX - parentX) + autofitW + COLUMN_GAP;
+    }
+
+    /**
+     * Width of our button: the vanilla Autofit button's width (so the row looks native) when that is wide enough for the label,
+     * else the default BTN_W. All in logical UI units, so identical at 100% / 125% / 150% scaling.
+     */
+    static float computeButtonWidth(float vanillaWidth) {
+        if (vanillaWidth >= MIN_BTN_W && vanillaWidth <= MAX_BTN_W) return vanillaWidth;
+        return BTN_W;
+    }
+
+    /** True for vanilla's "Next w/ free OP" label (spacing / case tolerant). */
+    static boolean isNextFreeOpButtonText(String text) {
+        if (text == null) return false;
+        String norm = text.trim().toLowerCase().replace(" ", "");
+        return norm.startsWith("nextw/");
     }
 
     /** Pure helper used by runtime and unit tests to recognize the vanilla Autofit button label. */
@@ -109,6 +150,7 @@ public class RefitButtonInjector implements EveryFrameScript {
     private Class<?> discoveredDisplayClass;
     private MethodHandle getShipHandle;
     private MethodHandle getCurrentVariantHandle;
+    private MethodHandle syncDisplayWithVariantHandle;
 
     private boolean delegateProbeDone = false;
     private MethodHandle nativeDelegateCtor;
@@ -356,6 +398,7 @@ public class RefitButtonInjector implements EveryFrameScript {
         discoveredDisplayClass = cls;
         getShipHandle = mhShip;
         getCurrentVariantHandle = mhVariant;
+        syncDisplayWithVariantHandle = SafeInvoke.virtual(cls, "syncWithVariant", void.class, variantSpecClass);
         return true;
     }
 
@@ -402,6 +445,33 @@ public class RefitButtonInjector implements EveryFrameScript {
         return names;
     }
 
+    /** Breadth-first search below root (depth limited) for vanilla's "Next w/ free OP" button, or null. */
+    private ButtonAPI findNextFreeOpButton(UIPanelAPI root) {
+        try {
+            ArrayDeque<Object[]> queue = new ArrayDeque<Object[]>();
+            queue.add(new Object[] { root, Integer.valueOf(0) });
+            while (!queue.isEmpty()) {
+                Object[] item = queue.poll();
+                Object node = item[0];
+                int depth = ((Integer) item[1]).intValue();
+                if (node instanceof ButtonAPI) {
+                    try {
+                        if (isNextFreeOpButtonText(((ButtonAPI) node).getText())) return (ButtonAPI) node;
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (depth >= MAX_SEARCH_DEPTH || !(node instanceof UIPanelAPI)) continue;
+                List<UIComponentAPI> kids = ((UIPanelAPI) node).getChildrenCopy2();
+                if (kids == null) continue;
+                for (UIComponentAPI kid : kids) {
+                    if (kid != null) queue.add(new Object[] { kid, Integer.valueOf(depth + 1) });
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     private void mountButton(CoreUIAPI coreUI, Object refitPanel, ButtonAPI vanillaAutofit) {
         try {
             UIPanelAPI targetParent = (refitPanel instanceof UIPanelAPI) ? (UIPanelAPI) refitPanel : coreUI;
@@ -417,8 +487,15 @@ public class RefitButtonInjector implements EveryFrameScript {
                 // Same row as vanilla "Autofit... [V]", immediately to its right
                 btnH = vPos.getHeight();
                 // Match the vanilla button width exactly so the Orbitron 20 label is not squeezed.
-                if (vPos.getWidth() >= 150f && vPos.getWidth() <= 260f) btnW = vPos.getWidth();
-                relX = (vPos.getX() - parentPos.getX()) + vPos.getWidth() + 6f;
+                btnW = computeButtonWidth(vPos.getWidth());
+                Float nextX = null;
+                ButtonAPI nextBtn = findNextFreeOpButton(targetParent);
+                if (nextBtn != null && nextBtn.getPosition() != null) {
+                    PositionAPI nPos = nextBtn.getPosition();
+                    // Same column as vanilla "Next w/ free OP" (directly under our button), on the Autofit row
+                    if (nPos.getWidth() > 20f && nPos.getX() > vPos.getX() + 20f) nextX = Float.valueOf(nPos.getX());
+                }
+                relX = computeButtonRelX(parentPos.getX(), vPos.getX(), vPos.getWidth(), nextX);
                 relY = (vPos.getY() - parentPos.getY());
                 placement = "right of vanilla Autofit button";
             } else {
@@ -433,7 +510,10 @@ public class RefitButtonInjector implements EveryFrameScript {
             Color bg = Misc.getDarkPlayerColor();
             tt.setButtonFontOrbitron20(); // vanilla Refit buttons use graphics/fonts/orbitron20aa.fnt
             ButtonAPI btn = tt.addButton("Custom Autofit...", "ca_direct_refit_btn", base, bg,
-                    Alignment.MID, CutStyle.BL_TR, btnW, btnH, 0f);
+                    Alignment.MID, CutStyle.C2_MENU, btnW, btnH, 0f);
+            btn.setShortcut(48, true); // LWJGL Keyboard.KEY_B
+            // Zero out TooltipMakerAPI's default left margin so the button's left edge aligns pixel-for-pixel with Next w/free OP.
+            btn.getPosition().inTL(0f, 0f);
             tt.addTooltipToPrevious(new BaseTooltipCreator() {
                 @Override
                 public float getTooltipWidth(Object tooltipParam) {
@@ -513,13 +593,14 @@ public class RefitButtonInjector implements EveryFrameScript {
             AutofitPluginDelegate delegate = null;
             MethodHandle ctor = resolveNativeDelegateCtor();
             if (ctor != null) {
-                Object delegateObj = SafeInvoke.call(ctor, ship, currentVariant, refitPanel, Boolean.TRUE);
+                Object delegateObj = SafeInvoke.call(ctor, nativeDelegateArgs(ship, currentVariant, refitPanel));
                 if (delegateObj instanceof AutofitPluginDelegate) {
                     delegate = (AutofitPluginDelegate) delegateObj;
                 }
             }
             if (delegate == null) {
-                delegate = new DirectRefitDelegate(ship, member, refitPanel, syncWithCurrentVariantHandle, resolveCoreUI());
+                delegate = new DirectRefitDelegate(ship, member, refitPanel, syncWithCurrentVariantHandle, resolveCoreUI(),
+                        shipDisplay, syncDisplayWithVariantHandle);
             }
 
             PersonAPI commander = (Global.getSector() != null && Global.getSector().getPlayerPerson() != null)

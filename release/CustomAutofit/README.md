@@ -1,8 +1,15 @@
-# Custom Autofit (v1.4.5) for Starsector 0.98.5a-RC10
+# Custom Autofit (v1.4.6) for Starsector 0.98.5a-RC10
+
+![Custom Autofit banner](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/forum_banner.png)
 
 **Author:** MakeTheFuture | **License:** MIT | **Compatible with:** Starsector 0.98.5a-RC10 | **Optional:** LunaLib, Version Checker
 
 A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit...** directly on the Refit screen (right next to vanilla **Autofit... [V]**) to preview and apply complete loadouts—hullmods, fighters, weapons, smart weapon groups, and vents/capacitors—in a single click, while leaving vanilla Autofit untouched.
+
+## Screenshots
+![Eagle - Refit screen after Apply (30 vents, ITU)](assets/screenshots/eagle-refit.png)
+![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](assets/screenshots/eagle-refit-safety-overrides.png)
+![LunaLib settings (F2)](assets/screenshots/lunalib-settings.png)
 
 ## Download & Install
 1. Download the latest `CustomAutofit-<version>-0.98.5a-RC10.zip` from the [GitHub Releases page](https://github.com/MakeTheFuture/starsector-custom-autofit/releases/latest).
@@ -14,21 +21,36 @@ A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit..
 - **Cross-Platform Direct Refit Button:** Finds the Refit UI at runtime (zero hardcoded obfuscated class names, zero `java.lang.reflect`) so it works identically across Windows, Linux, and macOS. Automatically falls back to `Hullmods & Fit...` inside vanilla Autofit if disabled in LunaLib (`F2`).
 - **Live Graphical Ship Preview:** Renders your ship hull sprite and every planned weapon at its real mount position and angle inside the right-hand preview pane (scroll to zoom, drag to pan, right-click to reset), updating instantly as you switch presets or inventory toggles.
 - **9 Presets (3 Core + 6 Specialized):** Balanced, Sustain, Burst, Brawler, Sniper / Kite, Missile Boat, PD Escort, Glass Cannon, and Scrapper (0 cr).
-- **Smart Weapon Group Assignment:** Automatically organizes fitted weapons into clean tactical groups (Kinetic/Shield, HE/Energy Strike, Missiles, and Point Defense with Autofire ON). Turn it off in LunaLib (**Smart Weapon Groups by Default**) to keep your own groups.
+- **Mirrored Weapon Symmetry:** Identical weapons are placed on matching port/starboard mounts and a leftover single weapon goes on the centerline, the way a player would fit it by hand (e.g. Heavy Autocannon in the middle with a Heavy Mortar on each side).
+- **Smart Weapon Group Assignment:** Automatically organizes fitted weapons into clean tactical groups (Kinetic/Shield, HE/Energy Strike, Missiles, and Point Defense). Autofire is ON for every non-missile group and missile groups stay manual. Turn it off in LunaLib (**Smart Weapon Groups by Default**) to keep your own groups.
 - **Preset-Aware Fighters + Carrier-Only Wing Toggle:** Carrier wings follow your active preset (e.g. PD Escort picks Interceptors/Support; Burst/Missile Boat picks Bombers; Balanced picks an escort + strike mix), plus a context-sensitive `Fighters: Auto | Bombers | Fighters | Interceptors` row that appears only on carriers.
 - **Officer Skill Awareness:** Inspects the assigned officer's combat skills and marks recommended presets with a gold `*` + hover explanation and a 1-line note in the Live Build Preview.
 - **Saved Fit Memory:** Automatically remembers your last-used preset, fighter role, and selected hullmods for each ship type, stored safely in your save. Turn it off in LunaLib (**Remember Fits per Ship Type**) to always start fresh from your Default Preset.
 - **Full Unlocked Hullmod Picker:** Browse all unlocked vanilla & modded hullmods with icons, OP costs, tags, wider descriptions, compatibility filtering, and a compact vanilla-style tag filter bar (All / Selected / Defenses / Engines / Logistics / Weapons / Special / Requires Dock / modded tags, with counts).
 - **Lean LunaLib (`F2`) Settings:** 6 clean global defaults (`default_preset`, `show_direct_refit_button`, `allow_auto_meta_hullmods`, `allow_black_market`, `auto_weapon_groups`, `remember_saved_fits`).
+- **Pixel-aligned Refit Button + Hotkey:** `Custom Autofit... [B]` sits right next to vanilla Autofit on the Refit screen and also opens with the B key. The UI was checked at 100% / 125% / 150% UI scaling.
 - **Open Source:** Full Java source bundled in `src/` under the MIT License (`LICENSE`).
 
 ## AI Assistance Disclosure
-This mod was built with the help of **Grok Bot**, an AI assistant. Grok Bot helped write the Java code and unit tests and generated the mod icon and poster art. No custom training data was used.
+This mod was built with the help of **Grok Bot**, an AI assistant. Grok Bot helped write the Java code and unit tests and generated the mod's banner, icon and poster art. No custom training data was used.
 
 ## License
 Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 
 ## Changelog
+
+### v1.4.6
+- **Mirrored weapon symmetry:** identical weapons now go on matching left/right (port/starboard) mounts and an odd single weapon takes the centerline mount, e.g. Heavy Autocannon centered with Heavy Mortars on the flanks, or PD Laser centered with Phase Lances left and right.
+- **Smart Weapon Groups default to autofire ON** for every non-missile group; missile groups stay manual.
+- **Pixel-aligned Custom Autofit... [B] Refit button** with the B hotkey and a minimum width guard so the label never clips.
+- **UI scaling audit (100% / 125% / 150%):** inward-rounded preview scissor so the ship never draws over the border, whole-pixel modal centering (no blurry text at 125%), tighter status-line spacing, and extra left/right padding on the preview panel so text no longer hugs the border.
+- **New Rosie-the-Riveter shipyard engineer artwork**, aligned across the forum banner, poster and both icons (assets/forum_banner.png, assets/we_can_fit_it_poster.jpg, assets/icon_256.png, assets/icon.png).
+- **Fixed: Apply left the ship unchanged on the Refit screen.** The Custom Autofit... button created Starsector's refit delegate in preview mode, so the fit ran but the Refit screen never refreshed and kept showing the old loadout. It now uses a live delegate exactly like vanilla Autofit, so hullmods, weapons, fighters, vents, capacitors and weapon groups appear immediately and match the Live Build Preview to the credit, from both Custom Autofit... and Autofit... -> Hullmods & Fit...
+- **Strip First follows vanilla rules everywhere:** installed hullmods can be stripped even if you have not unlocked them (as in the vanilla refit screen); only hullmods the game forbids removing right now (for example dock-only mods away from port), S-mods and perma-mods are kept. Live Build Preview and Apply now share this exact rule, so the preview matches the result.
+- **Fixed the log/report capacity** ignoring Flux Coil Adjunct and Flux Distributor bonuses.
+- **Fixed text overlap** between the active preset description and the Cargo / Storage / Market / Black Mkt / Strip First row (the description now has a fixed two-line box and long text is shortened).
+- **Shorter preview subtitle** (`Scroll: Zoom | Drag: Pan | Right-click: Reset`); the "nothing changes until Apply" reminder moved into the preview heading.
+- **Refit button placement:** Custom Autofit... now sits in the same column as vanilla Next w/ free OP with vanilla's 4 px column gap (same cut style as the vanilla buttons).
 
 ### v1.4.5
 - **Vanilla-style hullmod tag filter:** A slim one-row bar of filter pills sits right above the Unlocked Hullmods list (about 24 px of height; a second row only appears if a heavily modded save has more tags than fit). It shows `All (N)`, `Selected (M)` and then only the tags that at least one listed hullmod carries, in vanilla order (`Defenses`, `Engines`, `Logistics`, `Weapons`, `Special`, `Requires Dock`) followed by any modded tags alphabetically, each with its hullmod count like the vanilla refit screen. Click a pill to filter the list instantly; your ticked hullmods and the Live Build Preview are never touched. `Selected` is a quick review of everything you have ticked. Turning `Show Incompatible` on or off recalculates the counts, and a tag with no remaining matches falls back to `All`.

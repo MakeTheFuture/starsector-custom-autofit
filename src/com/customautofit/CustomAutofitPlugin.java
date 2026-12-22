@@ -366,12 +366,8 @@ public class CustomAutofitPlugin extends CoreAutofitPlugin {
             current.setNumFluxCapacitors(0);
             current.setNumFluxVents(0);
             if (delegate.isPlayerCampaignRefit()) {
-                List<String> removable = new ArrayList<String>(current.getNonBuiltInHullmods());
-                for (String modId : removable) {
-                    if (current.getSMods().contains(modId) || current.getPermaMods().contains(modId)) continue;
-                    if (delegate.canAddRemoveHullmodInPlayerCampaignRefit(modId)) {
-                        current.removeMod(modId);
-                    }
+                for (String modId : computeStripRemovals(current, delegate)) {
+                    current.removeMod(modId);
                 }
             } else {
                 current.clearHullMods();
@@ -517,6 +513,20 @@ public class CustomAutofitPlugin extends CoreAutofitPlugin {
             // Quiet decision summary: written to starsector.log only (no popup window).
             log.info("CustomAutofit decision summary:\n" + report.formatCompactSummary());
         }
+    }
+
+    /**
+     * Hullmods that "Strip First" removes in a player campaign refit: every non-built-in hullmod except S-mods and
+     * perma-mods that the refit rules allow to be removed right now. Like vanilla, this does NOT depend on whether the
+     * hullmod's modspec is unlocked. Shared by doFit and the dry-run preview so both always agree.
+     */
+    static List<String> computeStripRemovals(ShipVariantAPI current, AutofitPluginDelegate delegate) {
+        List<String> out = new ArrayList<String>();
+        for (String modId : new ArrayList<String>(current.getNonBuiltInHullmods())) {
+            if (current.getSMods().contains(modId) || current.getPermaMods().contains(modId)) continue;
+            if (delegate.canAddRemoveHullmodInPlayerCampaignRefit(modId)) out.add(modId);
+        }
+        return out;
     }
 
     private void showSafeMessageDialog(String message) {
@@ -768,7 +778,11 @@ public class CustomAutofitPlugin extends CoreAutofitPlugin {
                     role,
                     slot.isHardpoint(),
                     slot.getAngle(),
-                    targetWepId
+                    targetWepId,
+                    slot.getLocation() != null ? slot.getLocation().x : Float.NaN,
+                    slot.getLocation() != null ? slot.getLocation().y : Float.NaN,
+                    slot.getArc(),
+                    slot.getWeaponType() != null ? slot.getWeaponType().name() : ""
             ));
         }
 
@@ -957,8 +971,13 @@ public class CustomAutofitPlugin extends CoreAutofitPlugin {
         }
 
         if (report != null) {
-            float effDiss = (hull.getFluxDissipation() + current.getNumFluxVents() * 10f) * dissMult;
-            float cap = hull.getFluxCapacity() + current.getNumFluxCapacitors() * 200f;
+            HullmodPlanner.HullSizeCategory repSize = toHullSizeCategory(current.getHullSize());
+            float distBonus = current.hasHullMod(HullMods.FLUX_DISTRIBUTOR)
+                    ? AutofitPreviewSnapshot.fluxDistributorBonus(repSize) : 0f;
+            float coilBonus = current.hasHullMod(HullMods.FLUX_COIL)
+                    ? AutofitPreviewSnapshot.fluxCoilBonus(repSize) : 0f;
+            float effDiss = (hull.getFluxDissipation() + current.getNumFluxVents() * 10f + distBonus) * dissMult;
+            float cap = hull.getFluxCapacity() + current.getNumFluxCapacitors() * 200f + coilBonus;
             report.setFluxSummary(
                     current.getNumFluxVents(), maxVents,
                     current.getNumFluxCapacitors(), maxCaps,
@@ -1227,6 +1246,24 @@ public class CustomAutofitPlugin extends CoreAutofitPlugin {
                 vents = Math.min(maxVents, Math.max(0, current.getNumFluxVents()));
                 caps = Math.min(maxCaps, Math.max(0, current.getNumFluxCapacitors()));
             } else {
+                // Hullmods that Strip First cannot remove (dock-only mods away from port) stay on the ship, exactly as in doFit
+                if (delegate.isPlayerCampaignRefit()) {
+                    Set<String> removed = new LinkedHashSet<String>(computeStripRemovals(current, delegate));
+                    for (String id : current.getNonBuiltInHullmods()) {
+                        if (removed.contains(id) || virtualMods.contains(id)) continue;
+                        virtualMods.add(id);
+                        HullModSpecAPI spec = Misc.getMod(id);
+                        int op = spec != null ? spec.getCostFor(current.getHullSize()) : 0;
+                        hullmodsOP += op;
+                        if (spec != null && spec.hasUITag(HullMods.TAG_UI_LOGISTICS)) {
+                            existingLogi++;
+                        }
+                        plannedHullmods.add(new AutofitPreviewSnapshot.PlannedHullmod(
+                                id, getHullmodDisplayName(id), op,
+                                selectedHullmods != null && selectedHullmods.contains(id),
+                                true, "Kept on ship (cannot be removed here)"));
+                    }
+                }
                 // Collect non-built-in currently mounted weapons/fighters that stripping returns to Cargo
                 for (String slotId : current.getFittedWeaponSlots()) {
                     WeaponSlotAPI slot = hull.getWeaponSlot(slotId);
@@ -1480,7 +1517,11 @@ public class CustomAutofitPlugin extends CoreAutofitPlugin {
                             role,
                             slot.isHardpoint(),
                             slot.getAngle(),
-                            null
+                            null,
+                            slot.getLocation() != null ? slot.getLocation().x : Float.NaN,
+                            slot.getLocation() != null ? slot.getLocation().y : Float.NaN,
+                            slot.getArc(),
+                            slot.getWeaponType() != null ? slot.getWeaponType().name() : ""
                     ));
                 }
 

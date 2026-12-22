@@ -3,7 +3,7 @@
   "name": "Custom Autofit",
   "author": "MakeTheFuture",
   "utility": true,
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Adds a direct cross-platform 'Custom Autofit...' button right beside vanilla 'Autofit... [V]' on the Refit screen with a Live Graphical Ship Preview, 9 presets (3 Core + 6 Specialized), Smart Weapon Groups, preset-aware carrier fighters + carrier-only wing role toggle, Officer skill recommendations, per-hull recipe memory, and full unlocked hullmod picker.",
   "gameVersion": "0.98.5a-RC10",
   "jars": ["jars/CustomAutofit.jar"],

@@ -15,6 +15,9 @@ import java.util.Map;
  */
 public class WeaponPlanner {
 
+    /** Score nudge for completing an identical weapon pair on mirrored slots. */
+    static final float MIRROR_PAIR_BONUS = 8f;
+
     public enum SlotSize {
         SMALL(1), MEDIUM(2), LARGE(3);
         public final int rank;
@@ -36,9 +39,25 @@ public class WeaponPlanner {
         public final boolean hardpoint;
         public final float angle; // 0 = forward, +-180 = rear
         public final String vanillaTargetWeaponId; // nullable
+        /** Ship-local forward coordinate (nose = +x); NaN when unknown (slot is then ignored by symmetry placement). */
+        public final float locationX;
+        /** Ship-local lateral coordinate (+y = port/left, -y = starboard/right, 0 = centerline); NaN when unknown. */
+        public final float locationY;
+        public final float arc; // NaN when unknown
+        public final String slotType; // BALLISTIC / ENERGY / MISSILE / ... ("" when unknown)
 
         public SlotSpec(String slotId, SlotSize size, SlotRole role, boolean hardpoint,
                         float angle, String vanillaTargetWeaponId) {
+            this(slotId, size, role, hardpoint, angle, vanillaTargetWeaponId, Float.NaN, Float.NaN, Float.NaN, "");
+        }
+
+        public SlotSpec(String slotId, SlotSize size, SlotRole role, boolean hardpoint,
+                        float angle, String vanillaTargetWeaponId,
+                        float locationX, float locationY, float arc, String slotType) {
+            this.locationX = locationX;
+            this.locationY = locationY;
+            this.arc = arc;
+            this.slotType = slotType != null ? slotType : "";
             this.slotId = slotId;
             this.size = size;
             this.role = role;
@@ -224,6 +243,9 @@ public class WeaponPlanner {
 
         float estMaxDissipation = (ship.baseDissipation + ship.maxVents * 10f) * (ship.hasSafetyOverrides ? 2.0f : 1.0f);
 
+        // slotId -> slotId of its port/starboard mirror (empty when slots carry no geometry)
+        Map<String, String> mirrorPartner = WeaponSymmetryPlanner.mirrorPartners(slots);
+
         float opSpent = 0f;
         float mountedKineticDps = 0f;
         float mountedHeDps = 0f;
@@ -262,6 +284,15 @@ public class WeaponPlanner {
                 float score = scoreCandidate(slot, cand, preset, targetRange, anchorRange, tolerance,
                         mountedKineticDps, mountedHeDps, totalSustainedFlux, estMaxDissipation,
                         profile.isKeepVanillaBaseline());
+                // Symmetry (selection side): when the mirrored slot already holds this weapon, finishing the
+                // matching pair is preferred. Score-only nudge: never bypasses OP / inventory / budget checks above.
+                String partnerId = mirrorPartner.get(slot.slotId);
+                if (partnerId != null) {
+                    WeaponCandidate partnerWeapon = assignments.get(partnerId);
+                    if (partnerWeapon != null && partnerWeapon.weaponId.equals(cand.weaponId)) {
+                        score += MIRROR_PAIR_BONUS;
+                    }
+                }
                 if (score > bestScore) {
                     bestScore = score;
                     best = cand;
@@ -288,6 +319,10 @@ public class WeaponPlanner {
                 }
             }
         }
+
+        // Symmetry (placement side): identical pairs on mirrored slots, odd weapons on the centerline.
+        // Only moves already-chosen weapons between interchangeable slots, so OP / counts / cost are unchanged.
+        assignments = WeaponSymmetryPlanner.redistribute(slots, assignments, null);
 
         float avgRange = primaryCount > 0 ? (primaryRangeSum / primaryCount) : 0f;
         return new WeaponPlanResult(assignments, opSpent, totalSustainedFlux, avgRange);
