@@ -138,3 +138,7 @@ All code lives in `src/com/customautofit/` (package `com.customautofit`, 22 clas
 | `AutofitDecisionReport` | Structured record of every decision, formatted for `starsector.log` and the saved report file. |
 
 Data files: `data/config/LunaSettings.csv` (4 LunaLib settings), `LunaSettingsConfig.json` (icon), `custom_autofit_defaults.json` (defaults). `tools/build.sh VERSION [--install]` compiles, runs the test suite, packages the zip and installs it.
+
+## Support
+
+Custom Autofit is and will always be completely free. If you enjoy my mods and want to buy me a coffee, you can support me on [Ko-fi](https://ko-fi.com/makethefuture).
