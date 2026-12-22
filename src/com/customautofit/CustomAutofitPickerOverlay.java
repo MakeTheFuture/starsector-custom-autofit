@@ -428,7 +428,7 @@ public class CustomAutofitPickerOverlay {
                     }
                     // Ship preview zoom / pan must see the mouse before the modal overlay swallows it
                     if (handlePreviewInput(event)) continue;
-                    if (event.isMouseDownEvent() || event.isMouseUpEvent() || event.isMouseScrollEvent()) {
+                    if (event.isMouseDownEvent() || event.isMouseUpEvent() || event.isMouseScrollEvent() || event.isMouseMoveEvent()) {
                         event.consume();
                     }
                 }

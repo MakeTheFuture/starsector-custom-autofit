@@ -7,6 +7,8 @@
 A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit...** directly on the Refit screen (right next to vanilla **Autofit... [V]**) to preview and apply complete loadouts—hullmods, fighters, weapons, smart weapon groups, and vents/capacitors—in a single click, while leaving vanilla Autofit untouched.
 
 ## Screenshots
+![Custom Autofit modal with Live Build Preview](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-modal.png)
+
 ![Eagle - Refit screen after Apply (30 vents, ITU)](assets/screenshots/eagle-refit.png)
 ![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](assets/screenshots/eagle-refit-safety-overrides.png)
 ![LunaLib settings (F2)](assets/screenshots/lunalib-settings.png)
