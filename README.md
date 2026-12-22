@@ -11,16 +11,16 @@ A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit..
 
 ![Eagle - Refit screen after Apply (30 vents, ITU)](assets/screenshots/eagle-refit.png)
 ![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](assets/screenshots/eagle-refit-safety-overrides.png)
-![LunaLib settings (F2)](assets/screenshots/lunalib-settings.png)
+![LunaLib settings (F3)](assets/screenshots/lunalib-settings.png)
 
 ## Download & Install
 1. Download the latest `CustomAutofit-<version>-0.98.5a-RC10.zip` from the [GitHub Releases page](https://github.com/MakeTheFuture/starsector-custom-autofit/releases/latest).
 2. Extract it so you end up with `Starsector/mods/CustomAutofit/mod_info.json`.
 3. Enable **Custom Autofit** in the Starsector launcher's Mods tab, then start (or reload) your save.
-4. Optional: install LunaLib to change settings in-game with `F2`.
+4. Optional: install LunaLib to change settings in-game with `F3`.
 
 ## Features
-- **Cross-Platform Direct Refit Button:** Finds the Refit UI at runtime (zero hardcoded obfuscated class names, zero `java.lang.reflect`) so it works identically across Windows, Linux, and macOS. Automatically falls back to `Hullmods & Fit...` inside vanilla Autofit if disabled in LunaLib (`F2`).
+- **Cross-Platform Direct Refit Button:** Finds the Refit UI at runtime (zero hardcoded obfuscated class names, zero `java.lang.reflect`) so it works identically across Windows, Linux, and macOS. Automatically falls back to `Hullmods & Fit...` inside vanilla Autofit if disabled in LunaLib (`F3`).
 - **Live Graphical Ship Preview:** Renders your ship hull sprite and every planned weapon at its real mount position and angle inside the right-hand preview pane (scroll to zoom, drag to pan, right-click to reset), updating instantly as you switch presets or inventory toggles.
 - **9 Presets (3 Core + 6 Specialized):** Balanced, Sustain, Burst, Brawler, Sniper / Kite, Missile Boat, PD Escort, Glass Cannon, and Scrapper (0 cr).
 - **Mirrored Weapon Symmetry:** Identical weapons are placed on matching port/starboard mounts and a leftover single weapon goes on the centerline, the way a player would fit it by hand (e.g. Heavy Autocannon in the middle with a Heavy Mortar on each side).
@@ -29,7 +29,7 @@ A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit..
 - **Officer Skill Awareness:** Inspects the assigned officer's combat skills and marks recommended presets with a gold `*` + hover explanation and a 1-line note in the Live Build Preview.
 - **Saved Fit Memory:** Automatically remembers your last-used preset, fighter role, and selected hullmods for each ship type, stored safely in your save. Turn it off in LunaLib (**Remember Fits per Ship Type**) to always start fresh from your Default Preset.
 - **Full Unlocked Hullmod Picker:** Browse all unlocked vanilla & modded hullmods with icons, OP costs, tags, wider descriptions, compatibility filtering, and a compact vanilla-style tag filter bar (All / Selected / Defenses / Engines / Logistics / Weapons / Special / Requires Dock / modded tags, with counts).
-- **Lean LunaLib (`F2`) Settings:** 6 clean global defaults (`default_preset`, `show_direct_refit_button`, `allow_auto_meta_hullmods`, `allow_black_market`, `auto_weapon_groups`, `remember_saved_fits`).
+- **Lean LunaLib (`F3`) Settings:** 6 clean global defaults (`default_preset`, `show_direct_refit_button`, `allow_auto_meta_hullmods`, `allow_black_market`, `auto_weapon_groups`, `remember_saved_fits`).
 - **Pixel-aligned Refit Button + Hotkey:** `Custom Autofit... [B]` sits right next to vanilla Autofit on the Refit screen and also opens with the B key. The UI was checked at 100% / 125% / 150% UI scaling.
 - **Open Source:** Full Java source bundled in `src/` under the MIT License (`LICENSE`).
 
@@ -76,7 +76,7 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 ### v1.4.1
 - **Windows fix:** Fixed an error when opening Custom Autofit on Windows (`CoreUIAPI.getTradeMode()` null) by passing the real Refit screen UI into the fallback delegate and making market lookups crash-proof.
 - **Button polish:** `Custom Autofit...` now uses the same font size as vanilla Refit buttons, and its tooltip uses plain wording instead of "modal".
-- **LunaLib icon:** Bundled `LunaSettingsConfig.json`, `graphics/icons/custom_autofit_icon.png` and `icon.png` so the mod icon shows in the `F2` settings menu.
+- **LunaLib icon:** Bundled `LunaSettingsConfig.json`, `graphics/icons/custom_autofit_icon.png` and `icon.png` so the mod icon shows in the `F3` settings menu.
 - **Smart Weapon Groups:** Groups are now always ordered Kinetic (1), HE / Energy (2), Missiles (3), Point Defense with Autofire ON (4) on Apply.
 
 ### v1.4.0
@@ -86,7 +86,7 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 - **Preset-Aware Fighters & Carrier-Only Toggle:** Added `FighterRolePreference` (`Auto | Bombers | Fighters | Interceptors`), shown only on ships with fighter bays, and made `Auto` fighter selection follow the active preset.
 - **Officer Skill Awareness:** Added `OfficerSkillAdvisor` with gold `*` preset markers, hover tooltips, and a 1-line preview summary.
 - **Hull-Class Recipe Memory:** Added `HullRecipeStore` to remember per-hull preset, fighter role, and hullmod selections in save-safe persistent data.
-- **Testing Polish:** Single-click Apply (removed 2-click red confirm), removed redundant `Spend Free OP` button, widened hullmod descriptions (64 -> 92 chars), fixed `Flux Distributor` / `Flux Coil Adjunct` preview flux math, added reliable in-Refit `Popup Log` window, streamlined LunaLib `F2` settings to 5 options, and bundled `src/` + MIT `LICENSE`.
+- **Testing Polish:** Single-click Apply (removed 2-click red confirm), removed redundant `Spend Free OP` button, widened hullmod descriptions (64 -> 92 chars), fixed `Flux Distributor` / `Flux Coil Adjunct` preview flux math, added reliable in-Refit `Popup Log` window, streamlined LunaLib `F3` settings to 5 options, and bundled `src/` + MIT `LICENSE`.
 
 ### v1.3.1
 - Rewrote Refit UI hook and LunaLib settings bridge with `MethodHandles` (`SafeInvoke`) to comply with Starsector's `ScriptClassLoader`.
