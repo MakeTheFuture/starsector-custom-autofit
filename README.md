@@ -1,4 +1,4 @@
-# Custom Autofit (v1.4.6) for Starsector 0.98.5a-RC10
+# Custom Autofit (v1.4.7) for Starsector 0.98.5a-RC10
 
 ![Custom Autofit banner](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/forum_banner.png)
 
@@ -40,6 +40,9 @@ This mod was built with the help of **Grok Bot**, an AI assistant. Grok Bot help
 Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 
 ## Changelog
+
+### v1.4.7
+- **Internal cleanup:** the mod's code now lives under the `com.makethefuture.customautofit` package name. Nothing changes in the game, and existing saves keep all of their saved hull recipes.
 
 ### v1.4.6
 - **Mirrored weapon symmetry:** identical weapons now go on matching left/right (port/starboard) mounts and an odd single weapon takes the centerline mount, e.g. Heavy Autocannon centered with Heavy Mortars on the flanks, or PD Laser centered with Phase Lances left and right.
@@ -97,7 +100,7 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 
 ## Source Architecture (for modders)
 
-All code lives in `src/com/customautofit/` (package `com.customautofit`, 22 classes, Java 17, no `java.lang.reflect` - Starsector's script class loader blocks it, so dynamic lookups go through `SafeInvoke` / `MethodHandles`).
+All code lives in `src/com/makethefuture/customautofit/` (package `com.makethefuture.customautofit`, 22 classes, Java 17, no `java.lang.reflect` - Starsector's script class loader blocks it, so dynamic lookups go through `SafeInvoke` / `MethodHandles`).
 
 **Entry points & Refit screen integration**
 | File | What it does |

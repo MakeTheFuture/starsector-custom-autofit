@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 import java.util.ArrayList;
 import java.util.Collection;

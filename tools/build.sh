@@ -2,15 +2,15 @@
 # Compile, test, package and install CustomAutofit. Usage: tools/build.sh VERSION [--install]
 set -eo pipefail
 cd "$(dirname "$0")/.."
-VER=${1:-1.4.6}
+VER=${1:-1.4.7}
 J=tools/jdk17/bin
 CP=$(ls lib/*.jar | tr '\n' ':')${STARSECTOR_DIR:-/workspace/starsector-linux/starsector}/lwjgl_util.jar
 rm -rf compiled/main compiled/test && mkdir -p compiled/main compiled/test
-$J/javac --release 17 -Xlint:all,-serial -cp "$CP" -d compiled/main src/com/customautofit/*.java
-$J/javac --release 17 -Xlint:all,-serial -cp "$CP:compiled/main" -d compiled/test test/com/customautofit/*.java
-$J/java -cp "$CP:compiled/main:compiled/test" com.customautofit.CustomAutofitTestSuite | tee compiled/test-output.txt | tail -3
+$J/javac --release 17 -Xlint:all,-serial -cp "$CP" -d compiled/main src/com/makethefuture/customautofit/*.java
+$J/javac --release 17 -Xlint:all,-serial -cp "$CP:compiled/main" -d compiled/test test/com/makethefuture/customautofit/*.java
+$J/java -cp "$CP:compiled/main:compiled/test" com.makethefuture.customautofit.CustomAutofitTestSuite | tee compiled/test-output.txt | tail -3
 $J/jar --create --file release/CustomAutofit/jars/CustomAutofit.jar -C compiled/main .
-rm -rf release/CustomAutofit/src/com && mkdir -p release/CustomAutofit/src/com/customautofit && cp src/com/customautofit/*.java release/CustomAutofit/src/com/customautofit/
+rm -rf release/CustomAutofit/src/com && mkdir -p release/CustomAutofit/src/com/makethefuture/customautofit && cp src/com/makethefuture/customautofit/*.java release/CustomAutofit/src/com/makethefuture/customautofit/
 # Bundle LunaLib icon + settings, root icon and license (source of truth: repo root / assets)
 R=release/CustomAutofit
 mkdir -p $R/data/config $R/graphics/icons

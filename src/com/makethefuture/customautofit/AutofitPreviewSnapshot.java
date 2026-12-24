@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;

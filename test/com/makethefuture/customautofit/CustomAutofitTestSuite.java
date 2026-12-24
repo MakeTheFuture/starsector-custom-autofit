@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -198,11 +198,11 @@ public class CustomAutofitTestSuite {
         check("startFresh uses the default preset, Auto fighters and no hullmods",
                 used.getPreset() == FitPreset.SUSTAIN && used.getFighterRolePreference() == FighterRolePreference.AUTO
                         && used.getSelectedHullmods().isEmpty(), "preset=" + used.getPreset());
-        String plugin = readText("src/com/customautofit/CustomAutofitPlugin.java");
+        String plugin = readText("src/com/makethefuture/customautofit/CustomAutofitPlugin.java");
         check("Plugin wires both settings", plugin.contains("WeaponGroupPlanner.shouldOrganize(activeProfile, player)")
                 && plugin.contains("modalProfile.isRememberSavedFits()") && plugin.contains("startFresh(ProfileStore.loadDefaultPreset())")
                 && plugin.contains("activeProfile.isRememberSavedFits() && hullId"), "wiring missing");
-        String store = readText("src/com/customautofit/ProfileStore.java");
+        String store = readText("src/com/makethefuture/customautofit/ProfileStore.java");
         check("LunaLib overlay reads both new settings", store.contains("\"auto_weapon_groups\"") && store.contains("\"remember_saved_fits\"")
                 && !store.contains("5 lean v1.4.0") && store.contains("the 6 settings"), "overlay");
 
@@ -244,8 +244,8 @@ public class CustomAutofitTestSuite {
         check("defaults JSON loads cleanly into a profile", fromDefaults.isAutoWeaponGroups() && fromDefaults.isRememberSavedFits(), "profile");
 
         // ---- Version + icon ----
-        check("mod_info.json is version 1.4.6", readText("release/CustomAutofit/mod_info.json").contains("\"version\": \"1.4.6\""), "version");
-        check("README header is v1.4.6", readText("release/CustomAutofit/README.md").startsWith("# Custom Autofit (v1.4.6)"), "readme");
+        check("mod_info.json is version 1.4.7", readText("release/CustomAutofit/mod_info.json").contains("\"version\": \"1.4.7\""), "version");
+        check("README header is v1.4.7", readText("release/CustomAutofit/README.md").startsWith("# Custom Autofit (v1.4.7)"), "readme");
         java.awt.image.BufferedImage i64 = javax.imageio.ImageIO.read(new java.io.File("assets/icon.png"));
         java.awt.image.BufferedImage i256 = javax.imageio.ImageIO.read(new java.io.File("assets/icon_256.png"));
         check("assets/icon.png is 64x64", i64 != null && i64.getWidth() == 64 && i64.getHeight() == 64, "size");
@@ -298,11 +298,11 @@ public class CustomAutofitTestSuite {
         check("LunaSettings.csv uses no developer jargon",
                 !lower.contains("hull recipe") && !lower.contains("toggle") && !lower.contains("ecm/dtc") && !lower.contains("itu/dtc"), csv);
 
-        String overlaySrc = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        String overlaySrc = readText("src/com/makethefuture/customautofit/CustomAutofitPickerOverlay.java");
         check("Preview header uses plain wording (no dry-run)",
                 PickerText.PREVIEW_HEADING.contains("nothing changes until Apply") && overlaySrc.contains("PickerText.PREVIEW_HINT")
                         && !overlaySrc.contains("Instant dry-run"), "header");
-        String injector = readText("src/com/customautofit/RefitButtonInjector.java");
+        String injector = readText("src/com/makethefuture/customautofit/RefitButtonInjector.java");
         check("Direct button uses vanilla Orbitron 20 font + C2_MENU cut style",
                 injector.contains("setButtonFontOrbitron20()") && injector.contains("CutStyle.C2_MENU")
                         && !injector.contains("setButtonFontVictor14()"), "font");
@@ -1196,7 +1196,7 @@ public class CustomAutofitTestSuite {
         boolean anyBlocked = false;
         StringBuilder offenders = new StringBuilder();
         for (String c : classes) {
-            java.io.InputStream in = CustomAutofitTestSuite.class.getResourceAsStream("/com/customautofit/" + c + ".class");
+            java.io.InputStream in = CustomAutofitTestSuite.class.getResourceAsStream("/com/makethefuture/customautofit/" + c + ".class");
             if (in == null) {
                 offenders.append(c).append("(missing) ");
                 anyBlocked = true;
@@ -1352,7 +1352,7 @@ public class CustomAutofitTestSuite {
         check("Disjoint scissors intersect to empty", none[2] == 0 && none[3] == 0, java.util.Arrays.toString(none));
 
         // Source wiring
-        String overlay = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        String overlay = readText("src/com/makethefuture/customautofit/CustomAutofitPickerOverlay.java");
         check("Overlay handles wheel / LMB / RMB preview input before consuming mouse events",
                 overlay.contains("handlePreviewInput(event)") && overlay.contains("isMouseScrollEvent()") && overlay.contains("isRMBDownEvent()")
                         && overlay.indexOf("handlePreviewInput(event)) continue") < overlay.indexOf("event.isMouseDownEvent() || event.isMouseUpEvent()"), "wiring");
@@ -1416,7 +1416,7 @@ public class CustomAutofitTestSuite {
                 new WeaponGroupPlanner.WeaponSlotInfo("WS 002", BAL, KIN, false, false, 10)
         );
         check("Duplicate slot ids are planned once", countSlots(WeaponGroupPlanner.plan(dup)) == 2, "dup");
-        String planner = readText("src/com/customautofit/WeaponGroupPlanner.java");
+        String planner = readText("src/com/makethefuture/customautofit/WeaponGroupPlanner.java");
         check("applyToVariant reads hull built-in weapons", planner.contains("getBuiltInWeapons()") && planner.contains("builtInSlot"), "built-ins");
     }
 
@@ -1581,7 +1581,7 @@ public class CustomAutofitTestSuite {
         check("Slots on the same row never overlap", noOverlap(many, 4f), "overlap");
 
         // Wiring
-        String overlaySrc = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        String overlaySrc = readText("src/com/makethefuture/customautofit/CustomAutofitPickerOverlay.java");
         check("Overlay builds the filter bar via HullmodTagFilter and polls it",
                 overlaySrc.contains("rebuildFilterBar()") && overlaySrc.contains("HullmodTagFilter.filter(") && overlaySrc.contains("filterButtons")
                         && overlaySrc.contains("refreshFilterAfterSelectionChange"), "wiring");
@@ -1621,7 +1621,7 @@ public class CustomAutofitTestSuite {
                 && "variant".equals(args[1]) && "panel".equals(args[2]), "len=" + args.length);
         check("Native delegate preview flag is FALSE (vanilla createUI uses false; true makes syncUIWithVariant a no-op)",
                 Boolean.FALSE.equals(args[3]), String.valueOf(args[3]));
-        String injector = readText("src/com/customautofit/RefitButtonInjector.java");
+        String injector = readText("src/com/makethefuture/customautofit/RefitButtonInjector.java");
         check("Injector no longer passes Boolean.TRUE to the native delegate", !injector.contains("Boolean.TRUE"), "still TRUE");
 
         // (2) Strip First removes exactly the removable, non-S-mod, non-perma, non-built-in hullmods - unlocked or not
@@ -1650,7 +1650,7 @@ public class CustomAutofitTestSuite {
         check("Strip keeps S-mods, perma-mods and hullmods the refit rules forbid removing here",
                 !removals.contains("smod_one") && !removals.contains("perma_one") && !removals.contains("converted_hangar") && removals.size() == 3,
                 removals.toString());
-        String plugin = readText("src/com/customautofit/CustomAutofitPlugin.java");
+        String plugin = readText("src/com/makethefuture/customautofit/CustomAutofitPlugin.java");
         int occurrences = plugin.split("computeStripRemovals\\(current, delegate\\)", -1).length - 1;
         check("doFit and the dry-run preview share computeStripRemovals (Apply == Preview for Strip First)", occurrences == 2, "uses=" + occurrences);
         check("Preview keeps un-removable hullmods when stripping (same as Apply)", plugin.contains("Kept on ship (cannot be removed here)"), "missing");
@@ -1658,7 +1658,7 @@ public class CustomAutofitTestSuite {
                 plugin.contains("fluxCoilBonus(repSize)") && plugin.contains("+ coilBonus"), "missing");
 
         // (3) DirectRefitDelegate fallback uses the vanilla removal rule, not the "unlocked" test
-        String direct = readText("src/com/customautofit/DirectRefitDelegate.java");
+        String direct = readText("src/com/makethefuture/customautofit/DirectRefitDelegate.java");
         check("DirectRefitDelegate.canAddRemove uses canBeAddedOrRemovedNow and not knowsHullMod",
                 direct.contains("canBeAddedOrRemovedNow") && !direct.contains("knowsHullMod"), "rule");
         check("DirectRefitDelegate syncs the ShipDisplay as well as the RefitPanel", direct.contains("syncDisplayWithVariant"), "sync");
@@ -1683,7 +1683,7 @@ public class CustomAutofitTestSuite {
         check("clampToLines leaves short text alone", "Active (Core): Burst".equals(PickerText.clampToLines("Active (Core): Burst", 40, 2)), "changed");
         check("Wide window shows Missile Boat in full", PickerText.activePresetLine(FitPreset.MISSILE_BOAT, 640f).endsWith("capacitors first."),
                 PickerText.activePresetLine(FitPreset.MISSILE_BOAT, 640f));
-        String overlay = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        String overlay = readText("src/com/makethefuture/customautofit/CustomAutofitPickerOverlay.java");
         check("Overlay reserves a fixed-height box for the active preset line", overlay.contains("ACTIVE_DESC_H") && overlay.contains("activeDescRow"), "box");
 
         // (5) Preview subtitle fits with margin
@@ -2417,7 +2417,7 @@ public class CustomAutofitTestSuite {
                 && PickerLayout.snap(370f, 1f) == 370f && near(PickerLayout.snap(263.3333f, 1.5f) * 1.5f, 395f, 0.001f), "snap");
 
         // ---- source wiring ----
-        String overlaySrc = readText("src/com/customautofit/CustomAutofitPickerOverlay.java");
+        String overlaySrc = readText("src/com/makethefuture/customautofit/CustomAutofitPickerOverlay.java");
         check("Overlay derives its window geometry from PickerLayout and snaps the window origin (no inMid on the dialog)",
                 overlaySrc.contains("PickerLayout.compute(") && overlaySrc.contains("inTL(layout.dialogX, layout.dialogY)") && !overlaySrc.contains("addComponent(dialogPanel).inMid()"), "layout wiring");
         check("Overlay scissor uses PreviewViewportState.effectiveScale(getScreenScaleMult(), pixels, logical)",
@@ -2426,7 +2426,7 @@ public class CustomAutofitTestSuite {
                 overlaySrc.contains("PickerLayout.PREVIEW_PAD_L") && overlaySrc.contains("layout.previewHeadingW") && !overlaySrc.contains("rightW - 14f")
                         && !overlaySrc.contains("previewHolder.addUIElement(previewElement).inTL(0f, 0f)"), "inset wiring");
         check("Overlay status line goes through PickerText.statusLine (single-line fallback)", overlaySrc.contains("PickerText.statusLine(") && !overlaySrc.contains("\"Selected: \" + selCount"), "status wiring");
-        String injectorSrc = readText("src/com/customautofit/RefitButtonInjector.java");
+        String injectorSrc = readText("src/com/makethefuture/customautofit/RefitButtonInjector.java");
         check("Injector sizes the button with computeButtonWidth(vanilla width) and positions it with inBL(relX, relY) + inTL(0,0)",
                 injectorSrc.contains("computeButtonWidth(vPos.getWidth())") && injectorSrc.contains("inBL(relX, relY)") && injectorSrc.contains("btn.getPosition().inTL(0f, 0f)"), "injector wiring");
     }

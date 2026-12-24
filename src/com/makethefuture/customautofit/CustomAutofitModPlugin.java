@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 import org.apache.log4j.Logger;
 

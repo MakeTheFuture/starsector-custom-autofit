@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 /**
  * Pure-Java zoom / pan model for the graphical ship preview in the Custom Autofit window (no OpenGL, no Starsector

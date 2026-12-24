@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,7 +14,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 
 /**
  * Standalone tests for mirrored weapon symmetry placement and Smart Weapon Group autofire defaults.
- * Run: javac -cp "lib/*:compiled/main" ... WeaponSymmetryTest.java && java ... com.customautofit.WeaponSymmetryTest
+ * Run: javac -cp "lib/*:compiled/main" ... WeaponSymmetryTest.java && java ... com.makethefuture.customautofit.WeaponSymmetryTest
  *
  * Slot coordinates come straight from the vanilla .ship files (locations = [forward x, lateral y], +y = port):
  *   eagle WS007 [119,26] / WS008 [119,-25] / WS013 [110,0]  (medium ballistic hardpoints)

@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;

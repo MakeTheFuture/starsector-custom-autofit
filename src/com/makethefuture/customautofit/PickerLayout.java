@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 /**
  * Pure-Java geometry of the Custom Autofit picker window (no Starsector or OpenGL classes) so the layout can be

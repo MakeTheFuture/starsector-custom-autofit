@@ -1,4 +1,4 @@
-package com.customautofit;
+package com.makethefuture.customautofit;
 
 /**
  * Pure text helpers for the picker window (no Starsector classes), unit-tested so wording can never overflow its box.
