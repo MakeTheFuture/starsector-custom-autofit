@@ -11,9 +11,9 @@ Vanilla Autofit guesses. **Custom Autofit** lets you see the whole fit before yo
 ## Screenshots
 ![Custom Autofit window with Live Build Preview](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-modal.png)
 
-![Eagle - Refit screen after Apply (30 vents, ITU)](assets/screenshots/eagle-refit.png)
-![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](assets/screenshots/eagle-refit-safety-overrides.png)
-![LunaLib settings (F3)](assets/screenshots/lunalib-settings.png)
+![Eagle - Refit screen after Apply (30 vents, ITU)](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-refit.png)
+![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-refit-safety-overrides.png)
+![LunaLib settings (F3)](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/lunalib-settings.png)
 
 ## Features
 - **Direct Refit Button on Every Platform:** Finds the Refit screen at runtime, without relying on the game's internal class names, so it works the same on Windows, Linux and macOS. If you turn the button off in LunaLib (`F3`), you can open Custom Autofit from `Hullmods & Fit...` inside vanilla Autofit instead.
