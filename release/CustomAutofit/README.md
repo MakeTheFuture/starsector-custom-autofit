@@ -2,25 +2,21 @@
 
 ![Custom Autofit banner](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/forum_banner.png)
 
+<p align="center"><b>We can fit it. In one click.</b></p>
+
+Vanilla Autofit guesses. **Custom Autofit** lets you see the whole fit before you commit. Click **Custom Autofit...** right on the Refit screen, next to vanilla **Autofit... [V]**, pick a preset, tick your hullmods, and watch a live picture of your ship update with every planned weapon in place. One click on **Apply** fits hullmods, fighters, weapons, weapon groups, vents and capacitors, and vanilla Autofit stays exactly as it was.
+
 **Author:** MakeTheFuture | **License:** MIT | **Compatible with:** Starsector 0.98.5a-RC10 | **Optional:** LunaLib, Version Checker
 
-A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit...** directly on the Refit screen (right next to vanilla **Autofit... [V]**) to preview and apply complete loadouts—hullmods, fighters, weapons, smart weapon groups, and vents/capacitors—in a single click, while leaving vanilla Autofit untouched.
-
 ## Screenshots
-![Custom Autofit modal with Live Build Preview](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-modal.png)
+![Custom Autofit window with Live Build Preview](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-modal.png)
 
 ![Eagle - Refit screen after Apply (30 vents, ITU)](assets/screenshots/eagle-refit.png)
 ![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](assets/screenshots/eagle-refit-safety-overrides.png)
 ![LunaLib settings (F3)](assets/screenshots/lunalib-settings.png)
 
-## Download & Install
-1. Download the latest `CustomAutofit-<version>-0.98.5a-RC10.zip` from the [GitHub Releases page](https://github.com/MakeTheFuture/starsector-custom-autofit/releases/latest).
-2. Extract it so you end up with `Starsector/mods/CustomAutofit/mod_info.json`.
-3. Enable **Custom Autofit** in the Starsector launcher's Mods tab, then start (or reload) your save.
-4. Optional: install LunaLib to change settings in-game with `F3`.
-
 ## Features
-- **Cross-Platform Direct Refit Button:** Finds the Refit UI at runtime (zero hardcoded obfuscated class names, zero `java.lang.reflect`) so it works identically across Windows, Linux, and macOS. Automatically falls back to `Hullmods & Fit...` inside vanilla Autofit if disabled in LunaLib (`F3`).
+- **Direct Refit Button on Every Platform:** Finds the Refit screen at runtime, without relying on the game's internal class names, so it works the same on Windows, Linux and macOS. If you turn the button off in LunaLib (`F3`), you can open Custom Autofit from `Hullmods & Fit...` inside vanilla Autofit instead.
 - **Live Graphical Ship Preview:** Renders your ship hull sprite and every planned weapon at its real mount position and angle inside the right-hand preview pane (scroll to zoom, drag to pan, right-click to reset), updating instantly as you switch presets or inventory toggles.
 - **9 Presets (3 Core + 6 Specialized):** Balanced, Sustain, Burst, Brawler, Sniper / Kite, Missile Boat, PD Escort, Glass Cannon, and Scrapper (0 cr).
 - **Mirrored Weapon Symmetry:** Identical weapons are placed on matching port/starboard mounts and a leftover single weapon goes on the centerline, the way a player would fit it by hand (e.g. Heavy Autocannon in the middle with a Heavy Mortar on each side).
@@ -29,15 +25,99 @@ A fast, transparent autofit utility mod for Starsector. Click **Custom Autofit..
 - **Officer Skill Awareness:** Inspects the assigned officer's combat skills and marks recommended presets with a gold `*` + hover explanation and a 1-line note in the Live Build Preview.
 - **Saved Fit Memory:** Automatically remembers your last-used preset, fighter role, and selected hullmods for each ship type, stored safely in your save. Turn it off in LunaLib (**Remember Fits per Ship Type**) to always start fresh from your Default Preset.
 - **Full Unlocked Hullmod Picker:** Browse all unlocked vanilla & modded hullmods with icons, OP costs, tags, wider descriptions, compatibility filtering, and a compact vanilla-style tag filter bar (All / Selected / Defenses / Engines / Logistics / Weapons / Special / Requires Dock / modded tags, with counts).
-- **Lean LunaLib (`F3`) Settings:** 6 clean global defaults (`default_preset`, `show_direct_refit_button`, `allow_auto_meta_hullmods`, `allow_black_market`, `auto_weapon_groups`, `remember_saved_fits`).
-- **Pixel-aligned Refit Button + Hotkey:** `Custom Autofit... [B]` sits right next to vanilla Autofit on the Refit screen and also opens with the B key. The UI was checked at 100% / 125% / 150% UI scaling.
+- **LunaLib (`F3`) Settings:** 6 simple global defaults.
+- **Pixel-aligned Refit Button + Hotkey:** `Custom Autofit... [B]` sits right next to vanilla Autofit on the Refit screen and also opens with the B key. It lines up cleanly at 100%, 125% and 150% UI scaling.
 - **Open Source:** Full Java source bundled in `src/` under the MIT License (`LICENSE`).
+
+## Download & Install
+1. Download the latest `CustomAutofit-<version>-0.98.5a-RC10.zip` from the [GitHub Releases page](https://github.com/MakeTheFuture/starsector-custom-autofit/releases/latest).
+2. Extract it so you end up with `Starsector/mods/CustomAutofit/mod_info.json`.
+3. Enable **Custom Autofit** in the Starsector launcher's Mods tab, then start (or reload) your save.
+4. Optional: install LunaLib to change settings in-game with `F3`.
+
+## How to use
+
+1. Open the **Refit** screen for a ship in your fleet.
+2. Click **Custom Autofit... [B]** next to vanilla **Autofit... [V]**, or press `B`.
+3. Pick a preset, tick any hullmods you want, and choose which stock to use (Cargo, Storage, Market or Black Mkt). Tick **Strip First** to strip the current fit before refitting.
+4. Check the **Live Build Preview** on the right: the ship picture, planned hullmods, weapons, fighters, vents and capacitors, OP and cost. Nothing on your ship changes until you press Apply.
+5. Press **Apply** to fit the ship, **Save Selections Only** to keep your choices for this ship type without fitting it, or **Cancel** to leave it as it was.
+
+## Controls
+
+| Control | What it does |
+|---|---|
+| `B` | Opens Custom Autofit on the Refit screen |
+| Scroll wheel over the ship preview | Zooms in or out toward the cursor (up to 5x) |
+| Left-drag on the ship preview | Pans the zoomed ship |
+| Right-click or double-click on the ship preview | Resets the preview to fit the whole ship |
+| `F3` | Opens the LunaLib Mod Settings (if LunaLib is installed) |
+
+## Settings
+
+With LunaLib installed, press `F3` to open the Mod Settings and pick **Custom Autofit**. It has 6 global defaults:
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Default Preset** | Balanced | The preset selected when you open Custom Autofit on a ship with no saved fit. Choose from Balanced, Sustain, Burst, Brawler, Sniper / Kite, Missile Boat, PD Escort, Glass Cannon or Scrapper (0 cr). |
+| **Show Refit Screen Button** | On | Shows the `Custom Autofit...` button beside vanilla `Autofit... [V]` on the Refit screen. Turn it off to open Custom Autofit from `Hullmods & Fit...` inside vanilla Autofit instead. |
+| **Auto-Recommend Hullmods** | On | Automatically adds useful hullmods for your ship and chosen preset, such as Integrated Targeting Unit, Expanded Deck Crew, Hardened Subsystems, Expanded Missile Racks, ECCM Package or Integrated Point Defense AI. |
+| **Allow Black Market Purchases by Default** | On | Ticks the Black Mkt checkbox by default when you open Custom Autofit while docked at a market. |
+| **Smart Weapon Groups by Default** | On | Sorts fitted weapons into balanced weapon groups when applying a fit. Turn it off to keep your own groups. |
+| **Remember Fits per Ship Type** | On | Recalls your last preset, fighter role and hullmod choices for each ship type. Turn it off to always start fresh from your Default Preset. |
 
 ## AI Assistance Disclosure
 This mod was built with the help of **Grok Bot**, an AI assistant. Grok Bot helped write the Java code and unit tests and generated the mod's banner, icon and poster art. No custom training data was used.
 
-## License
-Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
+<details>
+<summary><b>Source Architecture (for modders)</b></summary>
+
+All code lives in `src/com/makethefuture/customautofit/` (package `com.makethefuture.customautofit`, 25 Java source files, Java 17, no `java.lang.reflect` - Starsector's script class loader blocks it, so dynamic lookups go through `SafeInvoke` / `MethodHandles`).
+
+**Entry points & Refit screen integration**
+| File | What it does |
+|---|---|
+| `CustomAutofitModPlugin` | Mod entry point. On every game load it registers the campaign plugin and the Refit button injector. |
+| `CustomAutofitCampaignPlugin` | Swaps in `CustomAutofitPlugin` as the AutofitPlugin for the player's Refit screen only (NPC fleet generation is untouched). |
+| `RefitButtonInjector` | Per-frame script that finds the vanilla `Autofit... [V]` button in the UI tree and mounts `Custom Autofit...` beside it, matching vanilla's font, size and style. If the screen can't be found it leaves the `Hullmods & Fit...` quick action as the way in. |
+| `DirectRefitDelegate` | Public-API-only AutofitPluginDelegate used when the button is clicked outside vanilla's own Autofit dialog. |
+| `CustomAutofitPlugin` | The orchestrator: extends `CoreAutofitPlugin`, runs the 3-stage solver (hullmods, then fighters and weapons, then flux), applies the result to the variant, regroups weapons and writes the log summary. |
+| `SafeInvoke` | Tiny reflection-free `MethodHandle` helper (used for LunaLib and obfuscated-UI lookups). |
+
+**UI**
+| File | What it does |
+|---|---|
+| `CustomAutofitPickerOverlay` | The full-screen Custom Autofit window: preset buttons, inventory checkboxes, hullmod picker, Live Build Preview and Apply / Save / Cancel. |
+| `PreviewViewportState` | Pure-Java zoom / pan / double-click model and scissor-rectangle math for the ship preview (unit-tested, no OpenGL). |
+| `AutofitPreviewSnapshot` | Immutable result of a preview run (OP, flux, cost, planned hullmods/weapons/fighters) that the window draws. Nothing on the ship changes and no credits are spent. |
+| `HullmodTagFilter` | Pure-Java model of the hullmod tag filter bar: tag collection, vanilla ordering, counts, filtering, All fallback and pill wrapping (unit-tested, no UI). |
+| `HullmodCatalogHelper` | Builds and sorts hullmod picker rows and resolves description templates safely. |
+| `PickerLayout` | Pure-Java geometry of the picker window, unit-tested at every UI scale. |
+| `PickerText` | Pure text helpers for the picker window, unit-tested so wording never overflows its box. |
+
+**Solver**
+| File | What it does |
+|---|---|
+| `FitPreset` | The 9 presets (3 Core + 6 Specialized) with their names, descriptions and tooltips. |
+| `HullmodPlanner` | Chooses hullmods within the OP budget, the logistics-mod cap and compatibility rules; never adds S-mods; records why each hullmod was installed or skipped. |
+| `WeaponPlanner` | Picks weapons for every slot per preset, using Cargo, Storage, Market and Black Market stock. |
+| `WeaponSymmetryPlanner` | Moves already-chosen weapons between interchangeable slots so identical weapons mirror left and right and a single leftover weapon takes the centerline. |
+| `FighterRolePreference` | Carrier-only wing role choice (Auto / Bombers / Fighters / Interceptors). |
+| `FluxPlanner` | Splits leftover OP between vents and capacitors and decides when flux hullmods are worth it. |
+| `WeaponGroupPlanner` | Sorts fitted weapons into Kinetic, HE/Energy, Missile and Point Defense (Autofire ON) groups. |
+| `OfficerSkillAdvisor` | Reads the captain's combat skills and suggests matching presets (gold `*` marker). |
+
+**Data & reporting**
+| File | What it does |
+|---|---|
+| `AutofitProfile` | Plain settings object (preset, fighter role, toggles, selected and excluded hullmods). |
+| `ProfileStore` | Loads defaults JSON, your saved settings and LunaLib values; saves the last report. |
+| `HullRecipeStore` | Remembers the last preset, fighter role and hullmods per ship type in campaign persistent data (a plain string map, so saves stay clean if the mod is removed). |
+| `AutofitDecisionReport` | Structured record of every decision, formatted for `starsector.log` and the saved report file. |
+
+Data files: `data/config/LunaSettings.csv` (6 LunaLib settings), `LunaSettingsConfig.json` (icon), `custom_autofit_defaults.json` (defaults).
+
+</details>
 
 ## Changelog
 
@@ -98,50 +178,13 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 ### v1.3.0
 - Added direct `Custom Autofit...` Refit button and two-column Live Build Preview window.
 
-## Source Architecture (for modders)
+## Building from source
 
-All code lives in `src/com/makethefuture/customautofit/` (package `com.makethefuture.customautofit`, 22 classes, Java 17, no `java.lang.reflect` - Starsector's script class loader blocks it, so dynamic lookups go through `SafeInvoke` / `MethodHandles`).
+Compile `src/` with JDK 17 against Starsector's game jars, then package the compiled classes into `jars/CustomAutofit.jar`. The Java source is included in the download under `src/`.
 
-**Entry points & Refit screen integration**
-| File | What it does |
-|---|---|
-| `CustomAutofitModPlugin` | Mod entry point. On every game load it registers the campaign plugin and the Refit button injector. |
-| `CustomAutofitCampaignPlugin` | Swaps in `CustomAutofitPlugin` as the AutofitPlugin for the player's Refit screen only (NPC fleet generation is untouched). |
-| `RefitButtonInjector` | Per-frame script that finds the vanilla `Autofit... [V]` button in the UI tree and mounts `Custom Autofit...` beside it, matching vanilla's font, size and style. If the screen can't be found it leaves the `Hullmods & Fit...` quick action as the way in. |
-| `DirectRefitDelegate` | Public-API-only AutofitPluginDelegate used when the button is clicked outside vanilla's own Autofit dialog. |
-| `CustomAutofitPlugin` | The orchestrator: extends `CoreAutofitPlugin`, runs the 3-stage solver (hullmods, then fighters and weapons, then flux), applies the result to the variant, regroups weapons and writes the log summary. |
-| `SafeInvoke` | Tiny reflection-free `MethodHandle` helper (used for LunaLib and obfuscated-UI lookups). |
+## License
+Released under the [MIT License](LICENSE). Copyright (c) 2026 MakeTheFuture.
 
-**UI**
-| File | What it does |
-|---|---|
-| `CustomAutofitPickerOverlay` | The full-screen Custom Autofit window: preset buttons, inventory checkboxes, hullmod picker, Live Build Preview and Apply / Save / Cancel. |
-| `PreviewViewportState` | Pure-Java zoom / pan / double-click model and scissor-rectangle math for the ship preview (unit-tested, no OpenGL). |
-| `AutofitPreviewSnapshot` | Immutable result of a preview run (OP, flux, cost, planned hullmods/weapons/fighters) that the window draws. Nothing on the ship changes and no credits are spent. |
-| `HullmodTagFilter` | Pure-Java model of the hullmod tag filter bar: tag collection, vanilla ordering, counts, filtering, All fallback and pill wrapping (unit-tested, no UI). |
-| `HullmodCatalogHelper` | Builds and sorts hullmod picker rows and resolves description templates safely. |
-
-**Solver**
-| File | What it does |
-|---|---|
-| `FitPreset` | The 9 presets (3 Core + 6 Specialized) with their names, descriptions and tooltips. |
-| `HullmodPlanner` | Chooses hullmods within the OP budget, the logistics-mod cap and compatibility rules; never adds S-mods; records why each hullmod was installed or skipped. |
-| `WeaponPlanner` | Picks weapons for every slot per preset, using Cargo, Storage, Market and Black Market stock. |
-| `FighterRolePreference` | Carrier-only wing role choice (Auto / Bombers / Fighters / Interceptors). |
-| `FluxPlanner` | Splits leftover OP between vents and capacitors and decides when flux hullmods are worth it. |
-| `WeaponGroupPlanner` | Sorts fitted weapons into Kinetic, HE/Energy, Missile and Point Defense (Autofire ON) groups. |
-| `OfficerSkillAdvisor` | Reads the captain's combat skills and suggests matching presets (gold `*` marker). |
-
-**Data & reporting**
-| File | What it does |
-|---|---|
-| `AutofitProfile` | Plain settings object (preset, fighter role, toggles, selected and excluded hullmods). |
-| `ProfileStore` | Loads defaults JSON, your saved settings and LunaLib values; saves the last report. |
-| `HullRecipeStore` | Remembers the last preset, fighter role and hullmods per ship type in campaign persistent data (a plain string map, so saves stay clean if the mod is removed). |
-| `AutofitDecisionReport` | Structured record of every decision, formatted for `starsector.log` and the saved report file. |
-
-Data files: `data/config/LunaSettings.csv` (4 LunaLib settings), `LunaSettingsConfig.json` (icon), `custom_autofit_defaults.json` (defaults). `tools/build.sh VERSION [--install]` compiles, runs the test suite, packages the zip and installs it.
-
-## Support
+---
 
 Custom Autofit is and will always be completely free. If you enjoy my mods and want to buy me a coffee, you can support me on [Ko-fi](https://ko-fi.com/makethefuture).
