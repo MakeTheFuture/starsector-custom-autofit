@@ -18,7 +18,7 @@ Vanilla Autofit guesses. **Custom Autofit** lets you see the whole fit before yo
 ## Features
 - **Direct Refit Button on Every Platform:** Finds the Refit screen at runtime, without relying on the game's internal class names, so it works the same on Windows, Linux and macOS. If you turn the button off in LunaLib (`F3`), you can open Custom Autofit from `Hullmods & Fit...` inside vanilla Autofit instead.
 - **Live Graphical Ship Preview:** Renders your ship hull sprite and every planned weapon at its real mount position and angle inside the right-hand preview pane (scroll to zoom, drag to pan, right-click to reset), updating instantly as you switch presets or inventory toggles.
-- **9 Presets (3 Core + 6 Specialized):** Balanced, Sustain, Burst, Brawler, Sniper / Kite, Missile Boat, PD Escort, Glass Cannon, and Scrapper (0 cr).
+- **9 Presets (3 Core + 6 Specialized):** Balanced, Sustain, Burst, Brawler, Sniper / Kite, Missile Boat, PD Escort, Glass Cannon, and Scrapper (0 cr). See [The 9 Presets](#the-9-presets) for what each one does.
 - **Mirrored Weapon Symmetry:** Identical weapons are placed on matching port/starboard mounts and a leftover single weapon goes on the centerline, the way a player would fit it by hand (e.g. Heavy Autocannon in the middle with a Heavy Mortar on each side).
 - **Smart Weapon Group Assignment:** Automatically organizes fitted weapons into clean tactical groups (Kinetic/Shield, HE/Energy Strike, Missiles, and Point Defense). Autofire is ON for every non-missile group and missile groups stay manual. Turn it off in LunaLib (**Smart Weapon Groups by Default**) to keep your own groups.
 - **Preset-Aware Fighters + Carrier-Only Wing Toggle:** Carrier wings follow your active preset (e.g. PD Escort picks Interceptors/Support; Burst/Missile Boat picks Bombers; Balanced picks an escort + strike mix), plus a context-sensitive `Fighters: Auto | Bombers | Fighters | Interceptors` row that appears only on carriers.
@@ -87,6 +87,37 @@ The preview on the right updates as you change presets, hullmods and stock choic
 - **Cancel (Esc):** closes the window and leaves the ship exactly as it was. Pressing `Esc` does the same.
 
 Built-in hullmods and S-mods are always kept, even when **Strip First** is ticked, and Custom Autofit never spends Story Points on its own.
+
+## The 9 Presets
+
+Each preset tells Custom Autofit what kind of fight the ship is meant for. It changes which weapons get picked, which hullmods get recommended, which fighter wings a carrier gets, and how leftover **ordnance points (OP)** are spent. OP is the ship's fitting budget: weapons, hullmods, fighters, vents and capacitors all cost OP.
+
+Two flux stats come up a lot below. **Flux** is the heat a ship builds up from firing its weapons and keeping its shields up; if it fills, the ship overloads and is briefly helpless. **Vents** raise how fast the ship sheds flux, which suits long fights. **Capacitors** raise how much flux the ship can hold before overloading, which suits short, heavy bursts. A ship is **flux-neutral** when it clears flux at least as fast as its weapons and shields build it, so it can keep firing without overloading.
+
+Every preset also has a short summary and a hover tooltip inside the Custom Autofit window.
+
+### Core presets
+
+These three suit most ships.
+
+| Preset | What the ship plays like | Pick it when |
+|---|---|---|
+| **Balanced** | The all-rounder. Mixes weapons that keep dealing damage over time with weapons that hit hard in short bursts. On most warships, leftover OP is split about 60/40 between vents and capacitors; phase ships and pure carriers lean toward capacitors (about 65/35) instead. Carriers get a mix of escort and strike wings. | You're not sure what the ship should do, or it needs to handle a bit of everything. |
+| **Sustain** | Built for long fights. Puts leftover OP into vents first so the ship can keep firing without overloading, favors weapons that deal steady damage without burning much flux, and keeps the weapons at a similar range so they all fire together. | The ship is a **line warship**, a front-line ship that sits in the battle line and trades fire through longer battles. |
+| **Burst** | Built to hit hard and pull out. Fills capacitors first so the ship can soak up a big spike of flux, and strongly favors weapons and strike missiles that do a lot of damage in a short window. Carriers get bomber wings. | The ship is a strike ship, flanker or phase hunter that wins by closing in, unloading, and getting away. |
+
+### Specialized presets
+
+These six lean hard into one job.
+
+| Preset | What the ship plays like | Pick it when |
+|---|---|---|
+| **Brawler** | A close-range fighter. Favors high-damage weapons that reach about 450 to 600, with extra weight on **kinetic shield pressure**: kinetic weapons, which strip enemy shields quickly so the ship can get through to the hull. Leftover OP goes about 70/30 to vents over capacitors so it can keep shooting up close. It never adds an Integrated Targeting Unit on its own, which leaves room for Safety Overrides, armor and mobility hullmods. | The ship wants to get in the enemy's face and stay there. |
+| **Sniper / Kite** | A long-range build. Favors beams and railguns that reach about 900 or farther, recommends an Integrated Targeting Unit or Dedicated Targeting Core (even on smaller ships) plus Advanced Optics if unlocked, and puts leftover OP into vents first. To **kite** means staying outside the enemy's weapon range and backing off while you keep firing, so they struggle to shoot back. | The ship should fight from far away and stay out of reach. |
+| **Missile Boat** | A missile-volley ship. Fills every missile slot first with the strongest missiles available, then fills the remaining slots with efficient support weapons and point defense. Recommends Expanded Missile Racks and ECCM Package if unlocked, fills capacitors first, and gives carriers bomber wings. | You want missiles to decide the fight. |
+| **PD Escort** | A fleet escort that protects bigger ships. **Point defense (PD)** means small, fast weapons that shoot down incoming missiles and fighters. It packs small and medium slots with point defense and flak, leaves large slots for efficient weapons that can still hurt enemy ships, recommends Integrated Point Defense AI if unlocked, and splits leftover OP about 65/35 toward vents so the screen can keep firing. Carriers get interceptor and support wings. | The ship's job is guarding the fleet from missiles and fighters, not winning duels. |
+| **Glass Cannon** | Maximum firepower, almost no staying power. Spends as little OP as possible on flux (about 0 to 5%) and takes the highest-damage weapon for every slot, however much flux it burns. Only leftover OP goes into vents and capacitors, split evenly. The ship hits very hard but overloads easily. | You fly the ship yourself, or give it to a reckless officer. It is risky on a cautious AI officer. |
+| **Scrapper (0 cr)** | A zero-credit fit. Market and Black Market buying are switched off, so the fit never spends a credit. It builds a Balanced loadout using only what is already in your cargo, in storage, or fitted on the ship. | You're short on credits, or you want to use up the gear you already own. |
 
 ## Controls
 
