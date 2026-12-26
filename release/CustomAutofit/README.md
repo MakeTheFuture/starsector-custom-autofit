@@ -11,9 +11,9 @@ Vanilla Autofit guesses. **Custom Autofit** lets you see the whole fit before yo
 ## Screenshots
 ![Custom Autofit window with Live Build Preview](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-modal.png)
 
-![Eagle - Refit screen after Apply (30 vents, ITU)](assets/screenshots/eagle-refit.png)
-![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](assets/screenshots/eagle-refit-safety-overrides.png)
-![LunaLib settings (F3)](assets/screenshots/lunalib-settings.png)
+![Eagle - Refit screen after Apply (30 vents, ITU)](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-refit.png)
+![Eagle - Refit screen after Apply (Safety Overrides, Armored Weapon Mounts)](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/eagle-refit-safety-overrides.png)
+![LunaLib settings (F3)](https://raw.githubusercontent.com/MakeTheFuture/starsector-custom-autofit/main/assets/screenshots/lunalib-settings.png)
 
 ## Features
 - **Direct Refit Button on Every Platform:** Finds the Refit screen at runtime, without relying on the game's internal class names, so it works the same on Windows, Linux and macOS. If you turn the button off in LunaLib (`F3`), you can open Custom Autofit from `Hullmods & Fit...` inside vanilla Autofit instead.
@@ -43,11 +43,57 @@ Vanilla Autofit guesses. **Custom Autofit** lets you see the whole fit before yo
 4. Check the **Live Build Preview** on the right: the ship picture, planned hullmods, weapons, fighters, vents and capacitors, OP and cost. Nothing on your ship changes until you press Apply.
 5. Press **Apply** to fit the ship, **Save Selections Only** to keep your choices for this ship type without fitting it, or **Cancel** to leave it as it was.
 
+## Custom Autofit Window Guide
+
+The Custom Autofit window has your choices on the left and the **Live Build Preview** on the right. Nothing on your ship changes until you press Apply.
+
+### Hullmod list
+
+Just above the **Unlocked Hullmods** list, a status line reads `Selected: X (Y OP) | Logistics: A/B | Compatible: C/D`.
+
+- **Selected:** how many hullmods you have ticked, and how many Ordnance Points (OP) they cost together.
+- **Logistics:** how many of the hullmods you have ticked are logistics hullmods, out of 2. A ship can carry at most 2 logistics hullmods, counting any that are already fitted and stay on the ship. If you tick more than will fit, the extra ones show up in the preview as red `x` lines.
+- **Compatible:** how many hullmods in the list can be fitted to this ship, out of all the unlocked hullmods the list can show.
+- **Clear Selected:** unticks every hullmod you picked, so you can start your selection again. Built-in hullmods and S-mods are not affected.
+- **Show Incompatible:** off by default, so the list only shows hullmods this ship can take. Tick it to also see the hullmods that do not fit this ship, marked `[Incompatible]`. Hover over one to see why it cannot be fitted. The counts on the tag filter buttons update to match.
+
+Hullmods that are built into the hull or made into S-mods are shown in the list as `[Built-In / S-Mod]`. They are always kept, and hovering over one tells you they are preserved automatically.
+
+### Live Build Preview
+
+The preview on the right updates as you change presets, hullmods and stock choices. From top to bottom it shows:
+
+- **Ordnance Points:** how many OP the planned fit uses out of the ship's total, how many are left free, and how the used OP split between hullmods, weapons, fighters, and vents and capacitors.
+- **Flux & Mobility:** the planned vents and capacitors, and the ship's flux capacity. Below that, the ship's flux dissipation per second is compared with the flux its weapons produce per second, followed by a rating:
+  - `Flux-Neutral` in green: the ship can vent flux at least as fast as its weapons produce it.
+  - `Slightly Over-Fluxed` in yellow: the ship vents a little slower than its weapons produce flux, but still at least 80% as fast.
+  - `Over-Fluxed` in red: the ship vents less than 80% of the flux its weapons produce, so it will build up flux quickly in a fight.
+- **Estimated Cost:** the total credits the fit will spend. When something is bought, the total is followed by a split, for example `(Market: 4,500 cr  |  Black Mkt: 2,000 cr)`, so you can see how much comes from the market and how much from the black market. A fit that costs nothing shows `Total Cost: 0 cr`. With the **Scrapper (0 cr)** preset, a green note reads `Scrapper: Market & Black Market buying disabled.`, because Scrapper only uses what you already have.
+- **Planned Hullmods:** each hullmod in the planned fit, with its OP cost and a tag:
+  - `[Kept]` in gray: already on the ship and staying there. With **Strip First** ticked, this is a hullmod that cannot be removed where you are right now, such as a dock-only hullmod away from port.
+  - `[Selected]` in green: a hullmod you ticked yourself.
+  - `[Auto]` in the bright highlight colour: a hullmod Custom Autofit added for you, either a recommended hullmod or one that suits your preset.
+  - If no hullmods are planned, the list reads `None (built-in / S-mods preserved).`.
+- **Red `x` lines:** under the planned hullmods, each hullmod you ticked that could not be fitted is listed in red with the reason, for example `x Integrated Targeting Unit - Insufficient OP (needs 15 OP, 6 left)`. Other reasons include `Logistics cap (2/2)`, `Conflicts with Safety Overrides`, `Requires shields`, `Phase ships only` and `Incompatible with hull`.
+- **Planned Weapons** and **Planned Fighters:** each weapon or fighter wing, with how many, its size, its OP cost, and a tag showing where it comes from:
+  - `[Kept]` in gray: already fitted on the ship and staying there.
+  - `[Cargo]` or `[Storage]` in green: taken from your fleet cargo or from storage, at no cost.
+  - `[Market N cr]` or `[Black Mkt N cr]` in yellow: bought from the market or the black market, with the credits it costs.
+
+### Buttons at the bottom
+
+- **Apply:** its label tells you the cost before you click. When the fit costs nothing, it reads `Apply Custom Autofit (0 cr)` in green. When the fit buys weapons or fighters from a market or the black market, it reads `Apply & Buy (N cr)` in yellow, with the credits it will spend.
+- **Save Selections Only:** remembers your choices for this ship type without fitting the ship.
+- **Cancel (Esc):** closes the window and leaves the ship exactly as it was. Pressing `Esc` does the same.
+
+Built-in hullmods and S-mods are always kept, even when **Strip First** is ticked, and Custom Autofit never spends Story Points on its own.
+
 ## Controls
 
 | Control | What it does |
 |---|---|
 | `B` | Opens Custom Autofit on the Refit screen |
+| `Esc` | Closes the Custom Autofit window without applying, same as **Cancel (Esc)** |
 | Scroll wheel over the ship preview | Zooms in or out toward the cursor (up to 5x) |
 | Left-drag on the ship preview | Pans the zoomed ship |
 | Right-click or double-click on the ship preview | Resets the preview to fit the whole ship |
